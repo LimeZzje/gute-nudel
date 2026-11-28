@@ -117,12 +117,18 @@ export function again(cid, el) {
 }
 // tick some open parts (one star each inside the cap); ticking the last open part finishes the routine
 export function tickParts(it, c, ids, el) {
-  const open = openParts(c); ids = ids.filter(x => open.includes(x)); if (!ids.length) return;
-  const last = ids.length === open.length, n = workToday().length + dogStarsToday();
-  const got = ids.map((_, k) => n + k < C.CAP ? 1 : 0), sum = got.reduce((a, b) => a + b, 0);
-  const row = el && el.closest(last ? '.item' : '.part'); if (row) row.classList.add('done', 'ticking');
-  floatStar(el, sum ? '+' + sum + ' ⭐' : '✓');
+  const open0 = openParts(c);
+  if (!open0.length && partsOf(c).length) return finishRound(it, c, el);   // every part already ticked: the main box closes the routine
+  ids = ids.filter(x => open0.includes(x)); if (!ids.length) return;
+  const n0 = workToday().length + dogStarsToday(), guess = ids.filter((_, k) => n0 + k < C.CAP).length;
+  const row = el && el.closest(ids.length === open0.length ? '.item' : '.part'); if (row) row.classList.add('done', 'ticking');
+  floatStar(el, guess ? '+' + guess + ' ⭐' : '✓');
   setTimeout(() => {
+    // recount now: two parts tapped within the 650 ms both saw the other still open, so neither closed the routine (Küche aufräumen 11-28)
+    const open = openParts(c); ids = ids.filter(x => open.includes(x)); if (!ids.length) return;
+    if (!S.items.includes(it)) return;
+    const last = ids.length === open.length, n = workToday().length + dogStarsToday();
+    const got = ids.map((_, k) => n + k < C.CAP ? 1 : 0), sum = got.reduce((a, b) => a + b, 0);
     const prevRound = (c.round || []).slice(), prevLast = c.last || null, prevMoved = c.moved || null, d = today();
     ids.forEach((pid, k) => {
       const p = partsOf(c).find(x => x.id === pid), fin = last && k === ids.length - 1;
@@ -136,6 +142,24 @@ export function tickParts(it, c, ids, el) {
     if (c.reward) S.gifts.push({ id: uid(), cid: c.id, day: d, icon: c.icon, name: c.name, reward: c.reward });
     afterWork(n + ids.length, answerDone(it));
     askMood(S.log[S.log.length - 1]);
+    choreFlow(c, null);
+  }, 650);
+}
+// all parts ticked but the routine still open (old race, or merged rounds): close it, no extra star for the whole.
+// The finish rides on today's last part entry so its undo opens the routine again; none today → a 0-star entry.
+function finishRound(it, c, el) {
+  const row = el && el.closest('.item'); if (row) row.classList.add('done', 'ticking');
+  floatStar(el, '✓');
+  setTimeout(() => {
+    if (!S.items.includes(it)) return;
+    const d = today(), prevRound = (c.round || []).slice(), prevLast = c.last || null, prevMoved = c.moved || null;
+    const e = S.log.filter(x => x.day === d && x.partOf === c.id && !x.chore && prevRound.includes(x.part)).pop();
+    if (e) Object.assign(e, { chore: c.id, prevLast, prevMoved, prevRound: prevRound.filter(x => x !== e.part) });
+    else S.log.push({ id: uid(), text: c.name, kind: 'task', day: d, ts: Date.now(), stars: 0, chore: c.id, prevLast, prevMoved });
+    S.items = S.items.filter(i => i !== it);
+    choreDone(c, d);
+    if (c.reward) S.gifts.push({ id: uid(), cid: c.id, day: d, icon: c.icon, name: c.name, reward: c.reward });
+    afterWork(workToday().length + dogStarsToday(), answerDone(it));
     choreFlow(c, null);
   }, 650);
 }
