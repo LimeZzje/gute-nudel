@@ -270,7 +270,8 @@ export function trickPick(t = today()) {
 
 // 🗺️ the ladder: a rung is done after RUNG_N walks there with leash ≥ 4; the hike also needs the gate
 export function ladder() {
-  const ws = walks(), n = r => ws.filter(w => w.p === r && w.l >= 4).length, st = trickState();
+  // walks from before the "Wo?" tap (no p) count as the first rung (user 2026-11-29: "should include the old ones")
+  const ws = walks(), n = r => ws.filter(w => (w.p || 1) === r && w.l >= 4).length, st = trickState();
   const rec = ws.slice(-5), avg = rec.length ? rec.reduce((a, w) => a + w.l, 0) / rec.length : 0;
   const gate = [
     { ok: rec.length >= 5 && avg >= GATE_AVG, t: `Leine Ø ${rec.length ? num(avg) : '–'} von 5 über die letzten 5 Runden (Ziel: ${GATE_AVG})` },
@@ -364,8 +365,8 @@ export function viewHund() {
   h += `<div class="sec-title">🐾 Gassi-Runden</div><div class="card dg-walks">
     <button class="btn blue wide" data-a="hundwalk">🐾 Runde eintragen</button>
     ${mine.length ? `<p class="muted dg-n">Heute ${mine.length === 1 ? 'eine Runde' : mine.length + ' Runden'} eingetragen.</p>` : ''}
-    ${ws.length ? `<div class="dg-dots" aria-label="Die letzten Runden">${ws.slice(-14).map(w => `<span class="dg-dot l${w.l}${w.p === 5 ? ' hike' : ''}" title="${esc(LEASH[w.l - 1][2])}">${w.p === 5 ? '🥾' : LEASH[w.l - 1][1]}</span>`).join('')}</div>
-      <p class="muted dg-n">Die letzten ${Math.min(14, ws.length)} Runden, links die älteste.</p>` : '<p class="muted dg-n">Nach jeder Runde kurz tippen: Wie war die Leine, wie oft hat er gezogen, wo wart ihr? Daraus sucht die App die nächste Übung aus.</p>'}
+    ${ws.length ? '' : '<p class="muted dg-n">Nach jeder Runde kurz tippen: Wie war die Leine, wie oft hat er gezogen, wo wart ihr? Daraus sucht die App die nächste Übung aus.</p>'}
+    ${calHTML()}
   </div>`;
   h += ladderCard();
   // the tricks at a glance
@@ -379,12 +380,38 @@ export function viewHund() {
 }
 
 const lastPlace = () => { const w = walks().filter(x => x.p).pop(); return w ? w.p : 1; };
+// 📅 the walks as a month calendar (user 2026-11-29): tap a day = its walks (delete, change place) + add a missed one
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function calHTML() {
+  const t = today(), mo = ui.dogMonth || t.slice(0, 7), [y, m] = mo.split('-').map(Number);
+  const first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7, ws = walks();
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<span class="dg-cd empty"></span>');
+  for (let d = 1; d <= n; d++) {
+    const day = ymd(new Date(y, m - 1, d)), on = ws.filter(w => w.day === day), fut = day > t;
+    const marks = on.slice(0, 3).map(w => (w.p || 1) === 5 ? '🥾' : LEASH[w.l - 1][1]).join('') + (on.length > 3 ? `<i>+${on.length - 3}</i>` : '');
+    cells.push(`<button class="dg-cd${on.length ? ' has' : ''}${day === t ? ' today' : ''}" data-a="hundday" data-d="${day}"${fut ? ' disabled' : ''}><b>${d}</b><span>${marks}</span></button>`);
+  }
+  const prev = ymd(new Date(y, m - 2, 1)).slice(0, 7), next = ymd(new Date(y, m, 1)).slice(0, 7), cnt = ws.filter(w => w.day.startsWith(mo)).length;
+  return `<div class="dg-cal"><div class="dg-calhead"><button class="btn soft" data-a="hundmo" data-m="${prev}">‹</button><b>${C.MONTHS[m - 1]} ${y}</b><button class="btn soft" data-a="hundmo" data-m="${next}"${next > t.slice(0, 7) ? ' disabled' : ''}>›</button></div>
+    <div class="dg-calgrid">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span class="dg-wd">${x}</span>`).join('')}${cells.join('')}</div>
+    <p class="muted dg-n">${cnt === 1 ? 'Eine Runde' : cnt + ' Runden'} im ${C.MONTHS[m - 1]}. Tippe auf einen Tag zum Ansehen, Löschen oder Nachtragen.</p></div>`;
+}
+function dayModal(day) {
+  const on = walks().filter(w => w.day === day), dd = parse(day);
+  const row = w => `<div class="dg-wrow"><div><b>${LEASH[w.l - 1][1]} ${esc(LEASH[w.l - 1][2])}</b> · ${esc((DRAGS.find(x => x[0] === w.d) || [0, '?'])[1])} gezogen
+      <span class="muted">${new Date(w.ts).getHours()}:${String(new Date(w.ts).getMinutes()).padStart(2, '0')} Uhr</span></div>
+    <div class="dg-places">${PLACES.map(([v, ic, x]) => `<button class="dg-pl${v === (w.p || 1) ? ' on' : ''}" data-a="hundwp" data-id="${w.id}" data-v="${v}" title="${esc(x)}">${ic}</button>`).join('')}
+      <button class="dg-pl dg-del" data-a="hundwdel" data-id="${w.id}">🗑 Löschen</button></div></div>`;
+  modal(`<h2>🐾 ${dd.getDate()}. ${C.MONTHS[dd.getMonth()]}</h2>${on.length ? on.map(row).join('') : '<p class="muted">An diesem Tag keine Runde eingetragen.</p>'}
+    <div class="row"><button class="btn soft" data-a="close">Schließen</button><button class="btn blue" data-a="hundadd" data-d="${day}">＋ Runde ${day === today() ? 'eintragen' : 'nachtragen'}</button></div>`, '', true);
+}
 function walkModal(l) {
   if (!l) return modal(`<h2>🐾 Wie war die Leine?</h2><div class="dg-pick">${LEASH.map(([v, ic, x]) => `<button class="dg-opt" data-a="hundl" data-v="${v}"><span>${ic}</span><b>${esc(x)}</b></button>`).join('')}</div><div class="row"><button class="btn soft" data-a="close">Abbrechen</button></div>`, '', true);
   const pl = ui.dogPlace || lastPlace();
   modal(`<h2>🐾 Wie oft hat er gezogen?</h2><p class="muted">So richtig, mit Zerren. Grob geschätzt reicht.</p>
     <p class="dg-wo"><b>Wo?</b></p><div class="dg-places">${PLACES.map(([v, ic, x]) => `<button class="dg-pl${v === pl ? ' on' : ''}" data-a="hundp" data-l="${l}" data-v="${v}" title="${esc(x)}">${ic} ${esc(x.replace(/ \(.*\)$/, ''))}</button>`).join('')}</div>
-    <div class="dg-pick">${DRAGS.map(([v, x]) => `<button class="dg-opt" data-a="hundd" data-l="${l}" data-v="${v}"><b>${esc(x)}</b></button>`).join('')}</div><div class="row"><button class="btn soft" data-a="hundwalk">← Zurück</button></div>`, '', true);
+    <div class="dg-pick">${DRAGS.map(([v, x]) => `<button class="dg-opt" data-a="hundd" data-l="${l}" data-v="${v}"><b>${esc(x)}</b></button>`).join('')}</div><div class="row"><button class="btn soft" data-a="hundback">← Zurück</button></div>`, '', true);
 }
 function resModal(id) {
   const tr = trById(id); if (!tr) return;
@@ -399,13 +426,24 @@ function packModal() {
 Object.assign(A, {
   hund() { closeModal(); ui.tab = 'home'; ui.sub = 'hund'; render(); scrollTo(0, 0); },
   hundregeln() { rulesModal(); },
-  hundwalk() { ui.dogPlace = 0; walkModal(0); },
+  hundwalk() { ui.dogPlace = 0; ui.dogDay = null; walkModal(0); },
+  hundback() { walkModal(0); },
+  hundadd(el) { ui.dogPlace = 0; ui.dogDay = el.dataset.d === today() ? null : el.dataset.d; walkModal(0); },
+  hundmo(el) { ui.dogMonth = el.dataset.m; render(); },
+  hundday(el) { dayModal(el.dataset.d); },
+  hundwp(el) { const w = (S.dogWalks || []).find(x => x.id === el.dataset.id); if (!w) return; w.p = +el.dataset.v; commit(); dayModal(w.day); },
+  hundwdel(el) {
+    const w = (S.dogWalks || []).find(x => x.id === el.dataset.id); if (!w) return;
+    S.dogWalks = S.dogWalks.filter(x => x !== w); commit(); dayModal(w.day);
+    undoToast('🗑 Runde gelöscht', () => { S.dogWalks = (S.dogWalks || []).concat(w); commit(); });
+  },
   hundl(el) { walkModal(+el.dataset.v); },
   hundp(el) { ui.dogPlace = +el.dataset.v; walkModal(+el.dataset.l); },
   hundd(el) {
-    const w = { id: 'w' + Date.now().toString(36), day: today(), ts: Date.now(), l: +el.dataset.l, d: +el.dataset.v, p: ui.dogPlace || lastPlace() };
-    S.dogWalks = (S.dogWalks || []).concat(w); ui.dogPlace = 0; closeModal(); commit();
-    undoToast('🐾 Runde eingetragen', () => { S.dogWalks = S.dogWalks.filter(x => x.id !== w.id); commit(); });
+    const day = ui.dogDay || today(), ts = ui.dogDay ? parse(day).getTime() + 12 * 36e5 : Date.now();   // a missed walk: noon of that day
+    const w = { id: 'w' + Date.now().toString(36), day, ts, l: +el.dataset.l, d: +el.dataset.v, p: ui.dogPlace || lastPlace() };
+    S.dogWalks = (S.dogWalks || []).concat(w); ui.dogPlace = 0; ui.dogDay = null; closeModal(); commit();
+    undoToast(day === today() ? '🐾 Runde eingetragen' : '🐾 Runde nachgetragen', () => { S.dogWalks = S.dogWalks.filter(x => x.id !== w.id); commit(); });
   },
   hundin() { ui.dogIn = today(); render(); },
   hundout() { ui.dogIn = null; render(); },
