@@ -210,6 +210,10 @@ export const BASICS = [
   ['Der richtige Moment.', 'Leicht hungrig lernt er am besten. Nicht direkt nach dem Fressen und nicht, wenn er völlig überdreht ist.'],
 ];
 // 🛁 the bath (user 2026-11-29): supplies, the steps, what to look out for. Reading only, nothing saved.
+// the supplies are a checklist of things to get (user 2026-11-29): ticks in S.dogBath {got: [ids], u}, the last edit wins.
+// NEED_IDS runs parallel to BATH.need: a new supply gets a new id at the same place, ids never change.
+export const NEED_IDS = ['shampoo', 'spuelung', 'buerste', 'matte', 'tuecher', 'schleck', 'becher', 'lappen', 'foehn', 'sieb'];
+export const bathGot = () => ((S.dogBath || {}).got || []).filter(id => NEED_IDS.includes(id));
 export const BATH = {
   need: [
     ['Hundeshampoo.', 'Mild und extra für Hunde. Kein Menschen- oder Babyshampoo: Hundehaut hat einen anderen pH-Wert und trocknet davon aus.'],
@@ -367,11 +371,18 @@ function trickCard(d) {
 }
 const basicsHTML = () => `<details class="dg-basics"><summary>🎓 So trainierst du Tricks – die Grundregeln</summary><ol>${BASICS.map(([t, x]) => `<li><b>${esc(t)}</b> ${esc(x)}</li>`).join('')}</ol></details>`;
 const bathList = (tag, rows) => `<${tag} style="margin:4px 0 0;padding-left:22px;display:grid;gap:6px;color:var(--ink2)">${rows.map(([t, x]) => `<li><b>${esc(t)}</b> ${esc(x)}</li>`).join('')}</${tag}>`;
-const bathCard = () => `<div class="sec-title">🛁 Baden <small class="muted">nur wenn er es braucht</small></div><div class="card dg-bath">
-    <details class="dg-basics"><summary>🧴 Das brauchst du</summary>${bathList('ul', BATH.need)}</details>
+const needRow = ([t, x], i, got) => { const on = got.includes(NEED_IDS[i]); return `<button class="dg-opt${on ? ' on' : ''}" data-a="hundbath" data-v="${NEED_IDS[i]}"><span>${on ? '✅' : '⬜'}</span><div><b>${esc(t)}</b><br><small class="muted">${esc(x)}</small></div></button>`; };
+function bathCard() {
+  const got = bathGot(), n = BATH.need.length, all = got.length === n;
+  const list = `<div class="dg-pick dg-need">${BATH.need.map((r, i) => needRow(r, i, got)).join('')}</div>`;
+  // open while things are missing; once everything is there it folds away
+  return `<div class="sec-title">🛁 Baden <small class="muted">nur wenn er es braucht</small></div><div class="card dg-bath">
+    ${all ? `<details class="dg-basics"><summary>✅ Alles da zum Baden (${n} von ${n})</summary>${list}</details>`
+      : `<p class="dg-why" style="margin-top:0"><b>🧴 Besorgen:</b> ${got.length} von ${n} da. Antippen, was du schon hast.</p>${list}`}
     <details class="dg-basics"><summary>🚿 So geht’s, Schritt für Schritt</summary>${bathList('ol', BATH.how)}</details>
     <details class="dg-basics"><summary>⚠️ Darauf achten</summary>${bathList('ul', BATH.care)}</details>
   </div>`;
+}
 // tap a trick in the overview: the whole trick, all 4 steps with tips (to read ahead)
 function trickInfo(id) {
   const tr = trById(id), M = MORE[id]; if (!tr || !M) return;
@@ -520,6 +531,7 @@ Object.assign(A, {
     S.log = S.log.filter(x => x !== e); S.stars = Math.max(0, S.stars - (e.stars || 0)); S.earned = Math.max(0, S.earned - (e.stars || 0)); commit();
   },
   hundpack() { packModal(); },
+  hundbath(el) { const id = el.dataset.v, g = bathGot(); S.dogBath = { got: g.includes(id) ? g.filter(x => x !== id) : g.concat(id), u: Date.now() }; commit(); },
   hundtinfo(el) { trickInfo(el.dataset.tr); },
   hundpk(el) { const i = +el.dataset.v, g = ui.dogPack || []; ui.dogPack = g.includes(i) ? g.filter(x => x !== i) : g.concat(i); packModal(); },
 });

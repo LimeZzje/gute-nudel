@@ -26,6 +26,7 @@ export function mergeStates(local, remote, base = null) {
   m.newsRead = [...new Set([].concat(older.newsRead || [], newer.newsRead || []))];   // (per recipe, the newer decision wins: ↶ undo sticks)
   m.hnOpen = newer.hnOpen || older.hnOpen;
   m.plan = ((older.plan || {}).u || 0) > ((newer.plan || {}).u || 0) ? older.plan : newer.plan;   // 🗓️ the last edit wins
+  m.dogBath = ((older.dogBath || {}).u || 0) > ((newer.dogBath || {}).u || 0) ? older.dogBath : newer.dogBath;   // 🛁 bath supplies: the last edit wins
   m.wb = ((older.wb || {}).u || 0) > ((newer.wb || {}).u || 0) ? older.wb : newer.wb;
   m.myPic = ((older.myPic || {}).u || 0) > ((newer.myPic || {}).u || 0) ? older.myPic : newer.myPic;   // 🙋 G28 own Picnic login: the last edit wins   // 💶 Wochenbudget: the last edit wins
   if (older.prices || newer.prices) m.prices = priceMerge(older.prices, newer.prices);   // 💶 price book: per thing the newer entry
