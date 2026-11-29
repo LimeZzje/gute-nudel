@@ -78,7 +78,7 @@ export const TRICKS = [
       'Nur noch die leere Hand zeigt den Weg. Belohnen, sobald er zwischen deinen Beinen steht oder sitzt.',
       'Erst „Mitte!“ sagen, dann die Hand. Ein paar Sekunden dort bleiben lassen, dann „Frei!“.',
       'Draußen: „Mitte!“, wenn ein Hund, ein Jogger oder ein Rad vorbeikommt. Am Anfang mit viel Abstand.'] },
-  { id: 'decke', ic: '🛏️', t: 'Decke', why: 'Auf seiner Decke liegen und runterkommen – fürs Baby zuhause und für die Pause auf der Wanderung.',
+  { id: 'decke', ic: '🛏️', t: 'Decke (Ruheplatz)', why: 'Auf seiner Decke liegen und runterkommen – fürs Baby zuhause und für die Pause auf der Wanderung.',
     steps: ['Decke auf den Boden. Jeder Schritt auf die Decke: „Yes!“ und ein Leckerli auf die Decke. So lange, bis er sich hinlegt.',
       'Auf die Decke zeigen und warten. Legt er sich hin: Leckerlis zwischen seine Pfoten. Langsam länger liegen lassen, bis 1 Minute.',
       '„Decke!“ sagen, er geht hin und legt sich. Du gehst ein paar Schritte weg und kommst zurück, dann „Frei!“.',
@@ -125,6 +125,90 @@ export const TRICKS = [
       'Auf neuem Untergrund: Teppich, Rasen, auch draußen.'] },
 ];
 export const trById = id => TRICKS.find(x => x.id === id);
+// the practical layer (user 2026-11-29: "very thin, I need practical tips, I don't know what Decke means"):
+// what = what the finished trick looks like + when you use it · need = gear · tips[step] = 2–3 how-tos · fix[step] = "Klappt nicht?"
+export const MORE = {
+  touch: { what: 'Er stupst auf Zeichen mit der Nase gegen deine flache Hand. Fertig sieht das so aus: Du hältst die Hand hin, sagst „Touch!“, er kommt sofort und stupst. Draußen ist das dein „Komm mal kurz zu mir“ – weg von der Laterne, weg vom anderen Hund, hin zu deinem Bein.',
+    need: 'Kleine, weiche Leckerlis (erbsengroß), ein ruhiger Raum.',
+    tips: [['Hand nur 5–10 cm vor die Nase – so nah, dass er fast nicht anders kann.', 'Stupst er: sofort „Yes!“, dann die Belohnung aus der anderen Hand (nicht aus der Zielhand).', 'Hand nach jedem Stupser kurz hinter den Rücken nehmen und neu anbieten. 10 Wiederholungen, dann Pause.'],
+      ['Nach 3–5 Treffern das Leckerli aus der Zielhand weglassen – die Hand selbst ist jetzt das Signal.', 'Abstand langsam vergrößern: 20 cm, 50 cm, dann muss er einen Schritt machen.', 'Mal links, mal rechts, mal tiefer – damit er die Hand sucht und nicht eine Stelle.'],
+      ['Erst das Wort, eine Sekunde Pause, dann die Hand. Das Wort kommt immer VOR dem Zeichen.', 'Nach ein paar Tagen kommt er schon beim Wort in deine Richtung – dann die Hand kleiner halten.', 'Wort immer gleich und freundlich sagen, nie zweimal hintereinander.'],
+      ['Erst draußen an ruhigen Stellen – eine neue Umgebung ist für ihn schwerer, als es aussieht.', 'Dann, wenn er schnüffeln will: „Touch!“, und zur Belohnung darf er zurück zum Schnüffeln.', 'Bei anderen Hunden lieber mehr Abstand als ein misslungenes Touch.']],
+    fix: ['Er stupst nicht? Reib etwas Leckerli-Geruch an die Handfläche und halte sie noch näher.', 'Er starrt nur auf die Hand mit den Leckerlis? Leckerlis in die Tasche oder hinter den Rücken.', 'Er reagiert nicht aufs Wort? Ein paar Tage länger Wort + Hand zusammen.', 'Draußen klappt nichts? Zu viel Ablenkung – mehr Abstand oder bessere Leckerlis (Käse, Wurst).'] },
+  schau: { what: 'Er schaut dir auf „Schau!“ in die Augen und hält den Blick ein paar Sekunden. So holst du seine Aufmerksamkeit von etwas Spannendem (Hund, Katze, Radfahrer) zu dir, bevor er losstürmt.',
+    need: 'Kleine Leckerlis, ein ruhiger Raum.',
+    tips: [['Leckerli zwischen Daumen und Zeigefinger, langsam von seiner Nase zu deinem Auge führen.', 'In dem Moment, in dem sein Blick deine Augen trifft: „Yes!“ und Leckerli.', 'Am Anfang reicht ein ganz kurzer Blick. 10 Wiederholungen.'],
+      ['Leckerli in die Tasche, nur der leere Finger wandert zur Nase.', 'Die Belohnung kommt aus der Tasche oder der anderen Hand.', 'Schaut er dich im Alltag von selbst an: immer belohnen.'],
+      ['Erst „Schau!“, dann – wenn nötig – der Finger zur Nase.', 'Den Blick langsam verlängern: „Yes!“ erst nach 1 Sekunde, dann 2, dann 3.', 'Nicht starren und nicht über ihn beugen – freundlich schauen, sonst wird es ihm unangenehm.'],
+      ['Zuerst auf ruhigen Wegen, dann auf belebteren.', 'Taucht ein Hund auf: so viel Abstand, dass er ihn sieht, aber noch ansprechbar ist (nimmt noch Leckerlis).', 'Schaut er zu dir: drei Leckerlis, dann ruhig weiter oder umdrehen.']],
+    fix: ['Er schaut nur auf das Leckerli? Warte still – irgendwann schaut er fragend hoch, genau dann „Yes!“.', 'Er schaut weg, sobald kein Leckerli im Finger ist? Ein paar Tage länger Schritt 1.', 'Er hält den Blick nicht? Kürzer anfangen und in ganz kleinen Schritten verlängern.', 'Draußen ignoriert er dich? Zu nah am Reiz – Abstand verdoppeln.'] },
+  mitte: { what: 'Er stellt oder setzt sich zwischen deine Beine, Kopf nach vorn, Blick in dieselbe Richtung wie du. Das ist der sicherste Platz, wenn etwas vorbeikommt: dicht bei dir, er kann nicht losspringen und fühlt sich geschützt.',
+    need: 'Leckerlis, etwas Platz im Flur oder Wohnzimmer. Bei seiner Größe: Beine weit auseinander.',
+    tips: [['Er steht hinter dir. Leckerli in der Hand, den Arm von vorn zwischen deinen Beinen nach hinten bis zu seiner Nase.', 'Hand langsam nach vorn ziehen, er folgt durch deine Beine. Ist sein Kopf vorn zwischen deinen Knien: „Yes!“ und Leckerli von oben direkt vor seine Nase.', 'Mit „Frei!“ rauslocken und neu anfangen.'],
+      ['Die gleiche Bewegung mit der leeren Hand, das Leckerli kommt aus der anderen Hand von oben.', 'Von oben belohnen, solange er in der Mitte ist – dann bleibt er dort, statt durchzulaufen.', 'Setzt er sich in der Mitte hin: gleich nochmal belohnen.'],
+      ['„Mitte!“ sagen, kurz warten, dann die Handbewegung.', 'Ein paar Sekunden drin bleiben, alle 2 Sekunden ein Leckerli von oben – dann „Frei!“.', 'Aus verschiedenen Richtungen üben: er steht neben dir, vor dir, hinter dir.'],
+      ['Erst draußen ohne Ablenkung.', 'Kommt jemand vorbei: früh „Mitte!“ und dort mehrere Leckerlis, bis der andere vorbei ist.', 'Bei Hunden am Anfang großen Abstand halten – die Mitte ist sein sicherer Hafen.']],
+    fix: ['Er traut sich nicht durch? Beine weiter auseinander, Leckerli langsamer führen.', 'Er läuft einfach durch? Früher belohnen, sobald der Kopf zwischen den Beinen ist.', 'Er kommt nur von hinten? Mit der Hand den Weg um dich herum zeigen.', 'Draußen springt er raus? Mehr Abstand und öfter belohnen, solange er drin bleibt.'] },
+  decke: { what: '„Decke“ heißt: Er geht auf seine Decke (oder Matte), legt sich hin und entspannt dort, bis du ihn mit „Frei!“ auflöst. Auf Englisch heißt das „Place“. Ein Ruheplatz zum Mitnehmen: zuhause, wenn das Baby da ist, im Café, bei Besuch oder in der Pause auf der Wanderung.',
+    need: 'Eine eigene Decke oder Matte, die nur dafür da ist (handlich zum Mitnehmen). Leckerlis.',
+    tips: [['Decke auf den Boden, du stehst daneben. Jeder Schritt Richtung Decke: „Yes!“ und ein Leckerli AUF die Decke werfen.', 'Steht er mit allen Pfoten drauf: mehrere Leckerlis nacheinander auf die Decke.', 'Legt er sich hin (oder du sagst „Platz“, wenn er das kann): viele Leckerlis zwischen die Pfoten. Dann „Frei!“ und ein Leckerli neben die Decke werfen, damit er runtergeht.'],
+      ['Nur auf die Decke zeigen und warten, bis er hingeht und sich legt.', 'Liegt er: in ruhigen Abständen ein Leckerli zwischen die Pfoten – erst alle 3 Sekunden, dann alle 10, dann alle 30.', 'Belohne Entspannung extra: Kopf ablegen, Seufzer, auf die Seite rollen.'],
+      ['„Decke!“ sagen, er geht hin und legt sich.', 'Jetzt Abstand: ein Schritt weg, zurück, belohnen. Dann zwei Schritte, dann kurz aus dem Zimmer.', 'Du löst immer auf mit „Frei!“. Steht er vorher auf: ruhig zurück auf die Decke führen, ohne Leckerli.'],
+      ['Die Decke mitnehmen: im Park neben eine Bank, in den Hof, zu Besuch.', 'Draußen ist es schwerer: wieder kürzer anfangen und öfter belohnen.', 'Ziel: 5 Minuten liegen und zuschauen, während um euch etwas los ist.']],
+    fix: ['Er geht nicht drauf? Decke mitten in den Weg legen und schon fürs Hinschauen belohnen.', 'Er legt sich nicht? Kein Druck – warten, eine weiche Matte hilft. Oder erst „Platz“ üben.', 'Er springt dauernd auf? Zu viel Abstand oder zu lange – einen Schritt zurück.', 'Draußen ist er zu aufgedreht? Erst eine Runde laufen lassen, dann die Decke.'] },
+  warte: { what: 'Er bleibt stehen oder sitzen und geht erst los, wenn du „Weiter!“ (beim Napf „Nimm!“) sagst. Kurz und praktisch: an der Haustür, an der Bordsteinkante, am Gatter, beim Napf. Anders als „Bleib“ dauert „Warte“ nur ein paar Sekunden.',
+    need: 'Sein Napf mit Futter, Leckerlis.',
+    tips: [['Er sitzt vor dir, du hältst den Napf hoch.', 'Langsam absenken. Bewegt er sich zum Napf: Napf wortlos wieder hoch. Bleibt er sitzen: weiter runter.', 'Napf unten und er bleibt: „Nimm!“ – er darf fressen. Bei jeder Mahlzeit üben.'],
+      ['Flache Hand hoch wie ein Stoppschild, 2 Sekunden, dann „Weiter!“ und Leckerli.', 'Langsam auf 5, dann 10 Sekunden.', 'An der Tür: Hand an die Klinke, er wartet, dann erst aufmachen.'],
+      ['„Warte!“ ohne Hand.', 'An der Haustür und an jeder Bordsteinkante beim Spaziergang.', 'Das Auflöse-Wort „Weiter!“ ist genauso wichtig – immer sagen.'],
+      ['Draußen an jeder Straße: „Warte!“, kurz stehen, dann „Weiter!“.', 'An Gattern, Brücken und engen Stellen auf Wegen.', 'Mit Ablenkung: Hund auf der anderen Straßenseite – erst warten, dann weiter.']],
+    fix: ['Er stürzt auf den Napf? Langsamer absenken, früher wieder hoch.', 'Er bleibt nicht sitzen? Kürzer warten und sofort belohnen.', 'Er drängelt an der Tür? Tür nur einen Spalt auf, bei Drängeln wieder zu.', 'Draußen klappt es nicht? Erst an ruhigen Ecken, nicht an der belebten Kreuzung.'] },
+  lass: { what: 'Er lässt etwas, das er haben will, liegen und schaut stattdessen zu dir – Essen auf dem Boden, ein toter Vogel, ein Pferdeapfel. Dafür bekommt er immer etwas Besseres von dir. Wichtig auf jedem Spaziergang und besonders auf der Wanderung.',
+    need: 'Zwei Sorten Leckerlis: einfache (zum Liegenlassen) und richtig gute (als Belohnung).',
+    tips: [['Ein einfaches Leckerli in die geschlossene Faust, Faust vor seine Nase.', 'Er schnüffelt, leckt, stupst – nichts sagen, nicht wegziehen, einfach warten.', 'Nimmt er die Nase weg (auch nur kurz): „Yes!“ und ein gutes Leckerli aus der ANDEREN Hand. Das aus der Faust bekommt er nie.'],
+      ['Faust öffnen, das Leckerli liegt offen da. Geht er hin: Hand schließen.', 'Lässt er es liegen: „Yes!“ und Belohnung aus der anderen Hand.', 'Langsam länger warten, bis er dabei zu dir schaut.'],
+      ['„Lass es!“ sagen und das Leckerli auf den Boden legen, der Fuß ist bereit zum Abdecken.', 'Lässt er es: Belohnung von dir, dann das Leckerli am Boden wegnehmen.', 'Danach auch mit Spielzeug oder einem Taschentuch üben.'],
+      ['Draußen an der Leine: vorher ein Leckerli an den Wegrand legen und an ihm vorbeigehen.', 'Leine so kurz, dass er nicht hinkommt. Lässt er es: drei Leckerlis.', 'Bei echten Funden früh „Lass es!“ sagen – bevor die Nase drin ist.']],
+    fix: ['Er knabbert an der Faust? Durchhalten – sobald er kurz aufhört: „Yes!“.', 'Er schnappt zu schnell zu? Hand schneller schließen, ein langweiligeres Leckerli nehmen.', 'Er schaut nicht zu dir? Fürs Liegenlassen belohnen reicht erstmal.', 'Draußen ist er zu schnell? Kürzere Leine, früher „Lass es!“.'] },
+  hier: { what: 'Der Rückruf: Auf „Hier!“ kommt er sofort zu dir und bleibt bei dir. Ohne sicheren Rückruf läuft er auf der Wanderung nur an der kurzen Leine – mit Rückruf darf er an der langen Schleppleine (5–10 m) mehr schnüffeln und laufen.',
+    need: 'Die allerbesten Leckerlis (Käse, Wurst – nur für „Hier!“), später eine Schleppleine 5–10 m am Geschirr, nie am Halsband.',
+    tips: [['Drinnen, 2 Meter weg: fröhlich „Hier!“, in die Hocke, Arme auf.', 'Kommt er: Party! Das beste Leckerli, Lob, kurz das Geschirr anfassen.', 'Nur rufen, wenn er sicher kommt. 5 Mal, dann Pause.'],
+      ['Aus einem anderen Zimmer rufen oder wenn er gerade an etwas schnüffelt.', 'Zu zweit geht es super: einer hält ihn kurz fest, der andere ruft – dann tauschen.', 'Nie rufen für etwas Doofes (Krallen schneiden, Baden) – dann holst du ihn lieber.'],
+      ['Im Hof oder auf einer ruhigen Wiese an der Schleppleine.', 'Die Leine liegt locker am Boden, du hältst das Ende. Rufen, wenn er gerade nicht abgelenkt ist.', 'Kommt er nicht: nicht ziehen, nicht wiederholen – weggehen, in die Hocke, interessant sein.'],
+      ['Im Park an der Schleppleine, mit Ablenkung.', 'Nach dem Kommen darf er oft gleich wieder los („Lauf!“) – sonst lernt er, „Hier“ heißt Spaß vorbei.', 'Kommt er gar nicht: die Leine sanft einholen, ohne Schimpfen, beim nächsten Mal leichter anfangen.']],
+    fix: ['Er kommt nicht? Weglaufen statt hinterherlaufen – Hunde folgen dem, was sich entfernt.', 'Er kommt langsam? Bessere Leckerlis und mehr Party.', 'Er kommt nur bis kurz vor dich? Belohnung erst direkt bei dir, dabei kurz das Geschirr anfassen.', 'Draußen hört er nicht? Zurück an den ruhigen Ort, mehr Abstand zur Ablenkung.'] },
+  dreh: { what: 'Er dreht sich auf Zeichen einmal im Kreis. Reiner Spaßtrick – lockert ihn auf und ist eine schöne kleine Belohnung zwischendurch.', need: 'Leckerlis.',
+    tips: [['Leckerli an der Nase, einen großen, langsamen Kreis auf seiner Kopfhöhe führen.', 'Am Anfang reicht eine halbe Drehung für „Yes!“.'], ['Die gleiche Bewegung mit leerer Hand.', 'Die Bewegung langsam kleiner machen, bis ein Fingerkreis reicht.'],
+      ['Erst „Dreh dich!“, dann die Hand.', 'Erst eine Richtung sicher, dann die andere mit eigenem Wort.'], ['Draußen, auf Rasen, vor Leuten.', 'Zwei Drehungen hintereinander für ein Leckerli.']],
+    fix: ['Er dreht nicht ganz? Langsamer führen, schon halbe Drehungen belohnen.', 'Er springt nach der Hand? Hand tiefer halten.', 'Er dreht beim Wort nicht? Zurück zu Wort + kleiner Handbewegung.', 'Draußen zu aufgedreht? Erst eine Runde laufen.'] },
+  pfote: { what: 'Er legt auf „Pfote!“ seine Pfote in deine Hand. Klassiker und praktisch: zum Abwischen nach dem Spaziergang oder um die Krallen anzuschauen.', need: 'Leckerlis. Er sollte „Sitz“ können.',
+    tips: [['Er sitzt. Leckerli in der Faust auf Höhe seiner Brust, nah an der Pfote.', 'Er probiert es mit der Nase, dann mit der Pfote – sobald die Pfote sich hebt: „Yes!“.'], ['Offene Hand hinhalten, das Leckerli kommt aus der anderen Hand.', 'Erst fürs Berühren belohnen, dann fürs Reinlegen.'],
+      ['Erst „Pfote!“, dann die Hand.', 'Später „Andere!“ für die andere Pfote – genauso aufbauen.'], ['Nach dem Spaziergang an der Tür: Pfote, abwischen, Leckerli.', 'Auch im Stehen üben.']],
+    fix: ['Er hebt die Pfote nicht? Faust tiefer und etwas zur Seite halten.', 'Er kratzt? Nur für sanfte Berührung belohnen.', 'Er gibt immer dieselbe Pfote? Die andere Seite als eigene Übung.', 'Abwischen mag er nicht? Erst nur halten und belohnen.'] },
+  verbeug: { what: 'Vorne geht er runter auf die Ellbogen, hinten bleibt der Po oben – wie die Spielaufforderung unter Hunden. Eine schöne Dehnung nach dem Laufen und ein Trick zum Angeben.', need: 'Leckerlis, ein weicher Untergrund.',
+    tips: [['Er steht. Leckerli von der Nase senkrecht nach unten zwischen die Vorderpfoten, dann leicht Richtung Brust.', 'Gehen die Ellbogen runter und der Po bleibt oben: schnell „Yes!“ – bevor er sich ganz hinlegt.'], ['Eine Hand locker unter seinen Bauch halten, damit hinten oben bleibt.', 'Mit der leeren Hand führen.'],
+      ['Erst „Verbeugung!“, dann die Handbewegung.', 'Die Hand unter dem Bauch weglassen.'], ['Draußen auf Rasen.', 'Als Abschluss nach einem guten Spaziergang.']],
+    fix: ['Er legt sich ganz hin? Früher belohnen, Hand unter den Bauch.', 'Er setzt sich? Er muss stehen, bevor du anfängst.', 'Er geht nicht tief genug? Leckerli näher an die Brust führen.', 'Draußen ignoriert er es? Wieder mit Leckerli in der Hand anfangen.'] },
+  zurueck: { what: 'Er geht auf Zeichen ein paar Schritte rückwärts. Gut für sein Körpergefühl (er lernt, die Hinterbeine bewusst zu setzen) und praktisch im engen Flur oder wenn er dir zu nah auf die Pelle rückt.', need: 'Ein schmaler Flur (die Wand hilft, dass er gerade bleibt), Leckerlis.',
+    tips: [['Er steht vor dir im Flur. Du machst einen kleinen Schritt auf ihn zu.', 'Macht er einen Schritt zurück: „Yes!“ und das Leckerli direkt an seine Nase bringen (nicht nach vorn locken).'], ['Zwei, drei Schritte, dann belohnen.', 'Deine Schritte werden kleiner, er geht trotzdem.'],
+      ['Erst „Zurück!“, dann eine kleine Bewegung.', 'Bis das Wort allein reicht.'], ['Draußen oder in einem breiten Raum, ohne Wand.', 'Auch rückwärts neben dir.']],
+    fix: ['Er setzt sich hin? Belohnung höher an die Nase halten.', 'Er geht schief? Zurück in den schmalen Flur.', 'Er kommt nach vorn zum Leckerli? Das Leckerli zu ihm bringen, nicht ihn zum Leckerli.', 'Ohne Wand klappt es nicht? Weniger Schritte verlangen.'] },
+  rolle: { what: 'Er rollt sich aus dem Liegen einmal über den Rücken auf die andere Seite. Der große Angeber-Trick – braucht „Platz“ und etwas Geduld.', need: 'Weicher Untergrund (Teppich), Leckerlis. Er sollte „Platz“ (Hinlegen) können.',
+    tips: [['Er liegt. Leckerli von der Nase zu seiner Schulter führen, bis er auf die Hüfte kippt.', 'Schon fürs Kippen auf die Seite „Yes!“.'], ['Weiter über den Rücken führen, bis er ganz herumrollt.', 'Viele kleine Belohnungen auf dem Weg.'],
+      ['Erst „Rolle!“, dann eine Kreisbewegung der Hand.', 'Die Bewegung immer kleiner.'], ['Auf Rasen, im Park, vor Zuschauern.', 'Zwei Rollen hintereinander.']],
+    fix: ['Er steht auf? Hand näher am Boden führen.', 'Er kippt nicht? Leckerli dichter an die Schulter.', 'Er rollt nicht ganz herum? In zwei Etappen belohnen.', 'Er mag es draußen nicht? Untergrund zu kalt oder nass – nur bei trockenem Wetter.'] },
+};
+// how trick training works at all (folded on every trick card)
+export const BASICS = [
+  ['„Yes!“ ist dein Klick.', 'Sag es genau in der Sekunde, in der er es richtig macht – dann kommt das Leckerli. So weiß er, wofür er es bekommt.'],
+  ['Kleine, weiche Leckerlis.', 'Erbsengroß, damit er nicht lange kaut: Käse, Wurst, für Leichtes auch sein Trockenfutter. Vom Tagesfutter abziehen.'],
+  ['5 Minuten reichen.', '5–10 Wiederholungen, dann Pause. Immer mit einem Erfolg aufhören.'],
+  ['Locken nur kurz.', 'Nach 3–5 Treffern mit Leckerli in der Hand auf die leere Hand wechseln, sonst arbeitet er nur fürs Sehen des Leckerlis.'],
+  ['Das Wort kommt zuletzt.', 'Erst wenn er es mit Zeichen zuverlässig macht (8 von 10). Dann: Wort zuerst, kurze Pause, dann das Zeichen.'],
+  ['Nie schieben, drücken oder schimpfen.', 'Klappt es nicht, war der Schritt zu groß – zurück zum leichteren und dort ein paar Erfolge holen.'],
+  ['Immer nur eins schwerer machen.', 'Länger ODER weiter weg ODER mehr Ablenkung – nie alles gleichzeitig.'],
+  ['Der richtige Moment.', 'Leicht hungrig lernt er am besten. Nicht direkt nach dem Fressen und nicht, wenn er völlig überdreht ist.'],
+];
 export const RES = [[0, '😕', 'Noch nicht'], [1, '🙂', 'Klappt meist'], [2, '🤩', 'Sitzt']];
 // 🗺️ the places ladder; the 5th rung is the hike
 export const PLACES = [[1, '🏘️', 'Ruhige Straße'], [2, '🌳', 'Park'], [3, '🚶', 'Belebter Park oder Stadt'], [4, '🌲', 'Kurzer Naturweg (ca. 3 km)'], [5, '🥾', 'Kleine Wanderung (5–8 km mit Pause)']];
@@ -223,15 +307,27 @@ export const dogRulesLink = () => dogHere() ? '' : `<button class="gamelink dgli
 const starBtn = () => workToday().length + dogStarsToday() < C.CAP ? ' · +1 ⭐' : '';
 const stepDots = s => `<span class="dg-steps" aria-label="Schritt ${s} von 4">${[1, 2, 3, 4].map(i => `<i class="${i < s ? 'on' : i === s ? 'now' : ''}">${i}</i>`).join('')}</span>`;
 function trickCard(d) {
-  const q = trickPick(), tr = d ? trById(d.tr) : q.tr, s = d ? d.step : q.s;
+  const q = trickPick(), tr = d ? trById(d.tr) : q.tr, s = d ? d.step : q.s, M = MORE[tr.id] || {};
   return `<div class="card dg-ex dg-trick${d ? ' done' : ''}"><span class="dg-eye">${d ? 'Heute geübt ✓' : 'Heute drinnen · 5 Minuten · Trick'}</span>
     <span class="dg-t">${tr.ic} ${esc(tr.t)}</span>
+    ${M.what ? `<p class="dg-what"><b>Was ist das?</b> ${esc(M.what)}</p><p class="dg-why"><b>Du brauchst:</b> ${esc(M.need)}</p>` : ''}
     <span class="dg-stepline">${stepDots(s)} <b>Schritt ${s}:</b> ${esc(STEPS[s - 1])}</span>
     <p class="dg-how1">${esc(tr.steps[s - 1])}</p>
+    ${M.tips ? `<div class="dg-tipbox"><b>So klappt’s</b><ul class="dg-tips">${M.tips[s - 1].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="dg-fix"><b>Klappt nicht?</b> ${esc(M.fix[s - 1])}</p></div>` : ''}
     <p class="dg-why"><b>Warum:</b> ${esc(tr.why)}</p>
     ${d ? `<p class="dg-why"><b>Ergebnis:</b> ${RES[d.res][1]} ${esc(RES[d.res][2])}</p><button class="btn soft wide" data-a="hundundo">↶ Doch nicht geübt</button>`
       : `<p class="dg-why"><b>Warum heute:</b> ${esc(q.why)}</p><button class="btn green wide" data-a="hundtr" data-tr="${tr.id}">✓ Geübt${starBtn()}</button>
-         <button class="btn soft wide" data-a="hundout">🐾 Doch lieber Leine draußen</button>`}</div>`;
+         <button class="btn soft wide" data-a="hundout">🐾 Doch lieber Leine draußen</button>`}
+    ${basicsHTML()}</div>`;
+}
+const basicsHTML = () => `<details class="dg-basics"><summary>🎓 So trainierst du Tricks – die Grundregeln</summary><ol>${BASICS.map(([t, x]) => `<li><b>${esc(t)}</b> ${esc(x)}</li>`).join('')}</ol></details>`;
+// tap a trick in the overview: the whole trick, all 4 steps with tips (to read ahead)
+function trickInfo(id) {
+  const tr = trById(id), M = MORE[id]; if (!tr || !M) return;
+  const s = trickState()[id].s;
+  modal(`<h2>${tr.ic} ${esc(tr.t)}</h2><p class="dg-what"><b>Was ist das?</b> ${esc(M.what)}</p><p class="dg-why"><b>Du brauchst:</b> ${esc(M.need)}</p>
+    ${tr.steps.map((x, i) => `<div class="dg-istep${i + 1 === s ? ' now' : ''}"><b>Schritt ${i + 1}: ${esc(STEPS[i])}${i + 1 === s ? ' · ihr seid hier' : ''}</b><p>${esc(x)}</p><ul class="dg-tips">${M.tips[i].map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="dg-fix"><b>Klappt nicht?</b> ${esc(M.fix[i])}</p></div>`).join('')}
+    <div class="row"><button class="btn" data-a="close">Schließen</button></div>`, '', true);
 }
 function ladderCard() {
   const L = ladder();
@@ -275,7 +371,8 @@ export function viewHund() {
   // the tricks at a glance
   const st = trickState(), open = funOpen(st);
   h += `<div class="sec-title">🎓 Tricks <small class="muted">${open ? 'Spaß-Tricks sind offen' : 'Spaß-Tricks kommen, wenn alle nützlichen auf Zuruf klappen'}</small></div><div class="card dg-tricks">
-    ${TRICKS.filter(x => open || !x.fun).map(x => `<div class="dg-trow"><span>${x.ic} <b>${esc(x.t)}</b></span>${trickDone(st[x.id]) ? '<span class="dg-mast">✓ sitzt</span>' : stepDots(st[x.id].s)}</div>`).join('')}
+    ${TRICKS.filter(x => open || !x.fun).map(x => `<button class="dg-trow" data-a="hundtinfo" data-tr="${x.id}"><span>${x.ic} <b>${esc(x.t)}</b></span>${trickDone(st[x.id]) ? '<span class="dg-mast">✓ sitzt</span>' : stepDots(st[x.id].s)}</button>`).join('')}
+    <p class="muted dg-n">Tippen = alles zum Trick, alle 4 Schritte.</p>
   </div>`;
   h += `<div class="sec-title">📜 Gassi-Regeln <small class="muted">sieht auch ${esc(pn())}</small></div><div class="card">${rulesHTML()}</div>`;
   return h;
@@ -334,5 +431,6 @@ Object.assign(A, {
     S.log = S.log.filter(x => x !== e); S.stars = Math.max(0, S.stars - (e.stars || 0)); S.earned = Math.max(0, S.earned - (e.stars || 0)); commit();
   },
   hundpack() { packModal(); },
+  hundtinfo(el) { trickInfo(el.dataset.tr); },
   hundpk(el) { const i = +el.dataset.v, g = ui.dogPack || []; ui.dogPack = g.includes(i) ? g.filter(x => x !== i) : g.concat(i); packModal(); },
 });
