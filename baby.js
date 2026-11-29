@@ -71,12 +71,12 @@ export const GROUPS = [
       ['sterilisator', 'Vaporisator', 'Optional. Auskochen im Topf geht auch.', ['dm', 'Elektronikmarkt', 'Kleinanzeigen']],
       ['milchpumpe', 'Milchpumpe', 'Nur bei Bedarf. Eine Leihpumpe gibt es mit Rezept aus der Apotheke.', ['Apotheke (Leihpumpe auf Rezept)']],
     ] },
-  { id: 'bereit', title: 'Kliniktasche und Formalitäten', icon: '💛', tone: 'butter', where: 'Nicht zum Kaufen – aber zum Bereitsein',
+  // G51 (2026-11-29): Geburtsurkunde + Kindergeld/Elterngeld moved to Baby-Wissen → Papierkram (only doable after the
+  // birth, the event could never finish). Their ticks keep the same ids in S.babyMine.
+  { id: 'bereit', title: 'Kliniktasche und Papiere', icon: '💛', tone: 'butter', where: 'Nicht zum Kaufen – aber zum Bereitsein',
     items: [
       ['kliniktasche', 'Kliniktasche packen', 'Ab etwa der 36. Woche bereitstellen. Inklusive Erstlings-Outfit, Mütze und Overall für die Heimfahrt.'],
       ['mutterpass', 'Mutterpass, Krankenkassenkarte und Ausweis', 'Griffbereit in der Tasche.'],
-      ['geburtsurkunde', 'Geburtsurkunde', 'Beim Standesamt. Viele Kliniken übernehmen die Anmeldung.'],
-      ['kindergeld', 'Kindergeld und Elterngeld', 'Kindergeld bei der Familienkasse, Elterngeld bei der Elterngeldstelle eures Bundeslandes.'],
     ] },
 ].map(g => ({ ...g, items: g.items.map(([id, name, note, shops]) => ({ id, name, note, shops: shops || [] })) }));
 

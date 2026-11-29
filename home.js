@@ -26,6 +26,7 @@ import * as PL from './plaetzchen.js';
 import { plLive, plWaiting, viewPlaetzchen } from './platz.js';
 import { dogHomeCard, dogRulesLink, viewHund } from './hund.js';   // 🐕 Hundeschule (G29; also fills A with hund / hundwalk / …)
 import { flowerGarden } from './flowers.js';
+import { bibHomeCard, viewBib } from './babybib.js';   // 👶 G49 Baby-Wissen (also fills A with bib / bibshelf / bibcard / bibback)
 import { render } from './app.js';
 import { dueCard } from './faellig.js';
 import { partnerScheinLine, scheinHome, todayTerms } from './schein.js';
@@ -229,6 +230,7 @@ export function viewHome() {
   if (ui.sub === 'kniff') return viewKniffe();
   if (ui.sub === 'plaetz') return viewPlaetzchen();
   if (ui.sub === 'hund') { const v = viewHund(); if (v) return v; }
+  if (ui.sub === 'bib') return viewBib();
   if (ui.sub === 'events') return viewEvents();
   if (ui.sub === 'plan') return viewPlan();
   if (ui.sub === 'hello') return viewHello();
@@ -263,6 +265,7 @@ export function viewHome() {
       ? soon.map(b => `<span class="hc-term"><i class="tdot" style="background:${b.color}"></i> ${esc(carDayLabel(carDay(b.start) < t ? t : carDay(b.start)))} ${esc(carTime(b.start))} · <b>${esc(b.note || (isCar(b) ? 'Auto' : 'Termin'))}</b>${isCar(b) ? ' 🚗' : ''}</span>`).join('')
       : '<span class="muted">Heute und morgen nichts Gemeinsames.</span>'}</span><span class="hc-go">›</span></button>`;
   h += fsTile();   // ☕ G38: one quiet tile, no badge
+  h += bibHomeCard();
   h += dogHomeCard();   // 🐕 G29: his devices only (the bubbles moved to the top, 2026-11-28)
   h += dogRulesLink();   // 🐕 G29: on her phone only the walk rules, quietly at the bottom
   h += `<p class="home-foot"><button class="lnk" data-a="zeitung">📰 Zeitung</button> · <button class="lnk" data-a="pause">☕ Pause</button></p>`;

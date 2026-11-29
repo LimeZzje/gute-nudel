@@ -59,6 +59,8 @@ export function freshState() {
     thanksSeen: [],        // ids of the partner's thank-yous already shown (flying emojis once)
     babyMine: {},          // 🍼 my own ticks on the shared baby list: item id -> [on 0/1, ts]
     partnerBaby: {},       // the partner's (from their post)
+    blog: [],              // G50 Baby-Protokoll: my own taps {id, k f|w|v, ts, day}
+    partnerBlog: [],       // the partner's (from their post, last 14 days + what was kept)
     knMine: {},            // 💡 KNIFFlicheNudel: my own actions, id -> [v, ts] (W1…: 1 behalten / 0 nö · E1…: 1 eingerichtet / 0 nicht)
     partnerKn: {},         // the partner's (from their post)
     entMine: {},           // 🧭 Entdecker: my swipes onto "Das kochen wir", rid -> [1 on / 0 off, ts]

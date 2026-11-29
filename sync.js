@@ -1,6 +1,7 @@
 // Shared with the partner: the shopping list merge, the post (handed-over tasks, stats, Termine, Vorrat), quantities,
 // the Vorrat, syncPost(), earning stars, and the thank-you when the partner finished a handed-over task.
 import { bzPost, bzReceive } from './babyzeit.js';
+import { blogPost, blogReceive } from './babylog.js';
 import { fsPost, fsReceive } from './fruehstueck.js';
 import * as Sh from './shop.js';
 import * as D from './data.js';
@@ -87,6 +88,7 @@ export function postObj() { // what the partner reads: my handed-over tasks and 
     cooked: (S.cookLog || []).slice(-300),
     dishPics: (S.dishPics || []).filter(x => x.up).slice(-300),   // 📷 photos of the cooked dishes (the files: gerichte/<id>.jpg)
     baby: S.babyMine || {},
+    blog: blogPost(),
     ent: S.entMine || {},   // 🧭 Entdecker: what I swiped onto "Das kochen wir"
     kn: S.knMine || {},   // 💡 KNIFFlicheNudel: my verdicts + setup ticks
     ...(picLS.tok && !mineOn() ? { pic: S.picNext || null } : {}),   // 🙋 his own account's slot stays on his devices
@@ -253,6 +255,7 @@ export async function syncPost() {
     if (p.prices) { const m = priceMerge(S.prices, p.prices); if (JSON.stringify(m) !== JSON.stringify(S.prices || {})) { S.prices = m; changed = true; } }
     if (p.cooked && JSON.stringify(p.cooked) !== JSON.stringify(S.partnerCooked)) { S.partnerCooked = p.cooked; changed = true; entReconcile(); if (gbReconcile()) toast(`🎂 ${pn()} hat den Geburtstagskuchen gebacken · +${G.STARS} ⭐`); if (snReconcile()) toast(`🥜 Snack-Labor geschafft · +${SN.STARS} ⭐`); plReconcile(); }
     if (p.dishPics && JSON.stringify(p.dishPics) !== JSON.stringify(S.partnerDishPics)) { S.partnerDishPics = p.dishPics; changed = true; }
+    if (p.blog && blogReceive(p.blog)) changed = true;
     let babyNews = 0;
     if (p.baby && JSON.stringify(p.baby) !== JSON.stringify(S.partnerBaby || {})) { S.partnerBaby = p.baby; babyNews = babyReconcile().add; changed = true; }
     if (p.ent && JSON.stringify(p.ent) !== JSON.stringify(S.partnerEnt || {})) { S.partnerEnt = p.ent; changed = true; }   // 🧭 the shared "Das kochen wir" list

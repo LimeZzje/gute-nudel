@@ -97,6 +97,7 @@ function goBack() {
   }
   if ((ui.sub === 'kuchen' || ui.sub === 'snack' || ui.sub === 'plaetz') && ui.rid) { if (ui.cstep != null) endCookMode(); else { ui.rid = null; ui.sides = []; } render(); scrollTo(0, 0); return; }
   if (ui.sub === 'ent') { A.entback(); return; }
+  if (ui.sub === 'bib' && ui.bibShelf) { A.bibback(); return; }
   if (ui.sub) { A.babyback(); return; }
   if (inQ('relax') && !S.ritual && ui.rx.size) { A.rxback(); return; }
   if (ui.tab === 'heute' && ui.htab !== 'heute') { ui.htab = 'heute'; ui.spOpen = false; render(); scrollTo(0, 0); return; }
