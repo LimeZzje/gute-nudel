@@ -1571,7 +1571,7 @@ div.diaryrow.plan-empty { cursor: default; opacity: .45; }
 main:has(.spboard.wide) { max-width: none; }
 .sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .sp-head h2 { margin: 4px 0 10px; }
-.spboard.wide .sp-cols { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 14px; align-items: start; }
+.spboard.wide .sp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .sp-col h3 { margin: 0 0 8px; font-size: 22px; }
 .sp-day { background: var(--card); border: 2px dashed var(--line); border-radius: 14px; padding: 8px 10px; margin: 0 0 8px; min-height: 52px; }
 .sp-day.full { border-style: solid; }
@@ -1586,9 +1586,20 @@ main:has(.spboard.wide) { max-width: none; }
 .sp-add { flex-wrap: wrap; margin: 4px 0 10px; }
 .sp-add input[name="t"] { flex: 1; min-width: 0; }
 .sp-add input[name="n"] { flex-basis: 100%; font-size: 15px; }
-.sp-t { min-width: 0; }
+.sp-t { flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
+.sp-col { min-width: 0; }
 .sp-n { display: block; font-weight: 400; font-size: 13px; opacity: .65; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-sheet .sp-note { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; resize: vertical; margin: 0 0 10px; }
+.sp-sheet .sp-note-ro { font-size: 16px; opacity: .8; margin: 0 0 10px; white-space: pre-wrap; }
+.sp-o.c { background: transparent; }
+.sp-dp.ok { opacity: .6; }
+.sp-dod { margin: 0 0 12px; }
+.sp-dod-h { font-weight: 800; margin: 0 0 4px; }
+.sp-dod-r { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.sp-dod-r label { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.sp-dod-r input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.sp-dod-r.done span { text-decoration: line-through; opacity: .6; }
+.sp-dod-add { margin-top: 6px; }
 .sp-sheet .sp-note:focus { border-color: var(--blue); outline: none; }
 .sp-item.own { border-left: 4px solid var(--accent); }
 .sp-item.dragging { opacity: .35; }

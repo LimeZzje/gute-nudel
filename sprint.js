@@ -19,10 +19,35 @@ import { setWalks, walkCount, walksPost } from './walks.js';
 import { isOfficeMe, lineCap, nextFree, officeDays, officePost, setOffice } from './office.js';
 import { scheduleChores } from './chores.js';
 
-const KEEP = 14 * 864e5, DAYS = 7;
+const KEEP = 14 * 864e5, DAYS = 7, CKEEP = 90 * 864e5;
+
+// ---------- 📥 central to-dos (his decision 2026-11-29): nobody's until one of us puts it on a person ----------
+// Sources: S.central (typed into the Sprint Liste on this phone, posted as post.central), S.partnerCentral (the other
+// phone's), S.claudeBox (claude/inbox.json, read by app/inbox.js). Handing one out = its id goes into S.centralGone
+// (posted as post.cgone, 90 days) and it becomes a normal to-do of that person (mine directly, theirs via 'give').
+// Only the Sprint board shows them – never Heute or Diese Woche.
+const cGone = () => new Set([...(S.centralGone || []).map(g => g.id), ...(S.partnerCGone || [])]);
+const myCentral = id => (S.central || []).find(x => x.id === id);
+export function centralOpen() {
+  const gone = cGone(), seen = new Set(), list = [];
+  for (const x of [...(S.central || []), ...(S.partnerCentral || []), ...(S.claudeBox || [])]) {
+    if (!x || !x.id || !x.text || gone.has(x.id) || seen.has(x.id)) continue;
+    seen.add(x.id); list.push({ id: x.id, text: x.text, ...(x.note ? { note: x.note } : {}), ...(x.dod && x.dod.length ? { dod: cleanDod(x.dod) } : {}), created: x.ts || 0, where: 'liste', central: true, who: null });
+  }
+  return list;
+}
+function centralGo(id) {
+  S.centralGone = (S.centralGone || []).filter(g => Date.now() - g.ts < CKEEP && g.id !== id).concat([{ id, ts: Date.now() }]);
+  S.central = (S.central || []).filter(x => x.id !== id);
+}
+export const cleanDod = d => (Array.isArray(d) ? d : []).filter(r => r && r.t).slice(0, 20).map(r => ({ t: String(r.t).slice(0, 120), ...(r.done ? { done: true } : {}) }));
+export function addCentral(text, note) {
+  const x = { id: 'c-' + uid(), text: String(text).slice(0, 160), ts: Date.now(), by: D.me(), ...(note ? { note: String(note).slice(0, 1000) } : {}) };
+  S.central = (S.central || []).concat([x]); return x;
+}
 const mineOpen = () => S.items.filter(i => !i.chore && (i.where === 'liste' || i.where === 'heute'));
-const strip = i => ({ id: i.id, text: String(i.text || '').slice(0, 160), where: i.where, sday: i.sday || null, pile: i.pile || null, due: i.due || null, heavy: !!i.heavy, joy: !!i.joy, own: !!i.own, imp: !!i.imp, urg: !!i.urg, flagged: !!i.flagged, created: i.created || 0, ...(i.note ? { note: String(i.note).slice(0, 500) } : {}) });
-const carry = (from, to) => { for (const k of ['due', 'heavy', 'joy', 'imp', 'urg', 'flagged', 'pile', 'note']) if (from[k]) to[k] = from[k]; return to; };
+const strip = i => ({ id: i.id, text: String(i.text || '').slice(0, 160), where: i.where, sday: i.sday || null, pile: i.pile || null, due: i.due || null, heavy: !!i.heavy, joy: !!i.joy, own: !!i.own, imp: !!i.imp, urg: !!i.urg, flagged: !!i.flagged, created: i.created || 0, ...(i.note ? { note: String(i.note).slice(0, 1000) } : {}), ...(i.dod && i.dod.length ? { dod: i.dod } : {}) });
+const carry = (from, to) => { for (const k of ['due', 'heavy', 'joy', 'imp', 'urg', 'flagged', 'pile', 'note', 'dod']) if (from[k]) to[k] = from[k]; return to; };
 const pending = () => (S.sprintOut || []).filter(e => Date.now() - e.ts < KEEP);
 const days = () => Array.from({ length: DAYS }, (_, n) => addDays(today(), n));
 // my routines per day (today = what is really on the page or done), for the greyed lines + the load
@@ -44,22 +69,24 @@ const rtNorm = r => (r || []).map(x => typeof x === 'string' ? { t: x, fix: true
 export const sprintPost = () => {
   let rt = {}; try { rt = myRoutines(); } catch (e) {}
   const hhDone = S.log.filter(e => e.hh && Date.now() - (e.ts || 0) < KEEP).map(e => ({ k: e.hh, cid: e.hhc, day: e.day }));
-  return { open: mineOpen().slice(0, 250).map(i => i.hh ? { ...strip(i), hh: i.hh } : strip(i)), rt, sprint: pending(), hhDone, walks: walksPost(), office: officePost() };
+  return { open: mineOpen().slice(0, 250).map(i => i.hh ? { ...strip(i), hh: i.hh } : strip(i)), rt, sprint: pending(), hhDone, walks: walksPost(), office: officePost(), central: (S.central || []).filter(x => !cGone().has(x.id)).slice(0, 100), cgone: (S.centralGone || []).filter(g => Date.now() - g.ts < CKEEP).map(g => g.id) };
 };
 // the partner's open list as I see it: their post with my decisions not yet applied over there laid on top
 export function partnerOpen() {
-  const gone = new Set(), day = {}, fl = {}, nt = {};
+  const gone = new Set(), day = {}, fl = {}, nt = {}, dd = {};
   for (const e of pending()) {
     if (e.v === 'weg' || e.v === 'take') gone.add(e.id);
     else if (e.v === 'day') day[e.id] = e.day || null;
     else if (e.v === 'flags' && e.f) fl[e.id] = e.f;
     else if (e.v === 'note') nt[e.id] = e.n || '';
+    else if (e.v === 'dod') dd[e.id] = e.d || [];
   }
   const out = (S.partnerOpen || []).filter(i => !gone.has(i.id) && !S.items.some(x => x.id === i.id)).map(i => {
     const y = { ...i };
     if (i.id in day) { y.sday = day[i.id]; y.where = day[i.id] === today() ? 'heute' : 'liste'; }
     if (fl[i.id]) setFlags(y, fl[i.id]);
     if (i.id in nt) { if (nt[i.id]) y.note = nt[i.id]; else delete y.note; }
+    if (i.id in dd) { if (dd[i.id].length) y.dod = dd[i.id]; else delete y.dod; }
     return y;
   });
   // my gifts still on their way: already theirs
@@ -80,6 +107,8 @@ export function sprintReceive(p) {
   if (p.rt && JSON.stringify(p.rt) !== JSON.stringify(S.partnerRt || null)) { S.partnerRt = p.rt; ch = true; }
   if (p.walks && JSON.stringify(p.walks) !== JSON.stringify(S.partnerWalks || null)) { S.partnerWalks = p.walks; ch = true; }
   if (p.office && JSON.stringify(p.office) !== JSON.stringify(S.partnerOffice || null)) { S.partnerOffice = p.office; ch = true; }
+  if (p.central && JSON.stringify(p.central) !== JSON.stringify(S.partnerCentral || null)) { S.partnerCentral = p.central; ch = true; }
+  if (p.cgone && JSON.stringify(p.cgone) !== JSON.stringify(S.partnerCGone || null)) { S.partnerCGone = p.cgone; ch = true; const g = new Set(p.cgone); S.central = (S.central || []).filter(x => !g.has(x.id)); }   // handed out over there = gone here too
   const seen = new Set(S.sprintSeen || []);
   for (const e of p.sprint || []) {
     if (!e || !e.k || seen.has(e.k)) continue;
@@ -87,7 +116,8 @@ export function sprintReceive(p) {
     const it = S.items.find(i => i.id === e.id && !i.chore);
     if (e.v === 'day') { if (it) setDay(it, e.day && e.day >= today() ? e.day : null); }
     else if (e.v === 'flags' && e.f) { if (it) setFlags(it, e.f); }
-    else if (e.v === 'note') { if (it) { if (e.n) it.note = String(e.n).slice(0, 500); else delete it.note; } }   // 📝 a description written on the other phone
+    else if (e.v === 'note') { if (it) { if (e.n) it.note = String(e.n).slice(0, 1000); else delete it.note; } }
+    else if (e.v === 'dod') { if (it) { const d = cleanDod(e.d); if (d.length) it.dod = d; else delete it.dod; } }   // ☑ the checklist, edited on the other phone   // 📝 a description written on the other phone
     else if (e.v === 'office') { if (e.day >= today()) officeMine(e.day, !!e.on, true); }
     else if (e.v === 'rheavy') { const c = S.chores.find(x => x.id === e.id); if (c) { if (e.on) c.heavy = true; else delete c.heavy; } }
     else if (e.v === 'walks') { const c = S.chores.find(x => x.id === e.id); if (c) setWalks(c, e.days || [], e.n || {}); }
@@ -121,7 +151,7 @@ const sideOf = col => col === 'J' ? julia() : (julia() === 'me' ? 'you' : 'me');
 const dayOf = i => i.where === 'heute' ? today() : (i.sday && i.sday >= today() ? i.sday : null);
 function model() {
   const me = mineOpen().map(i => ({ ...i, who: 'me' })), you = partnerOpen().map(i => ({ ...i, who: 'you' }));
-  const all = [...me, ...you];
+  const all = [...me, ...you, ...centralOpen()];
   let mine = {}; try { mine = myRoutines(); } catch (e) {}
   const yrt = {}; for (const [k, v] of Object.entries(S.partnerRt || {})) yrt[k] = rtNorm(v);
   for (const e of pending()) if (e.v === 'rmove') {
@@ -165,6 +195,15 @@ function move(id, toWho, d) {   // toWho 'me'|'you'|null (= stays with the owner
   if (id.startsWith('r:')) return moveR(id, toWho, d);
   const M = model(), it = M.all.find(i => i.id === id); if (!it) return false;
   if (it.hh) return moveHH(M, it, toWho, d);
+  if (it.central) {   // 📥 handing a central one out: it becomes that person's to-do
+    if (!toWho) return false;
+    if (d && load(M, toWho, d) >= capOf(M, toWho, d)) { toast(dayLabel(d) + ' ist voll (' + capOf(M, toWho, d) + ').'); return false; }
+    const x = { id, text: it.text, where: 'liste', created: it.created || Date.now(), pile: 'woche', pileTs: Date.now(), ...(it.note ? { note: it.note } : {}), ...(it.dod ? { dod: it.dod } : {}) };
+    centralGo(id);
+    if (toWho === 'me') { S.items.push(x); if (d) setDay(x, d); }
+    else out({ id, v: 'give', item: { ...strip(x), sday: d || null, where: d === today() ? 'heute' : 'liste' } });
+    commit(true); toast('📥 ' + it.text + ' → ' + nameOf(toWho)); return true;
+  }
   const who = toWho || it.who;
   if (who !== it.who && it.own) { toast('🙋 Das kann nur ' + nameOf(it.who) + '.'); return false; }
   if (d && it.heavy && isOff(M, who, d)) { toast('🏢 ' + dayLabel(d) + ' ist ein Büro-Tag – nichts 🥵.'); return false; }
@@ -179,13 +218,14 @@ function trash(id) {
   if (id.startsWith('r:') || id.startsWith('s:') || id.startsWith('w:')) { toast('Routinen änderst du unter Daheim → Routinen.'); return; }
   { const M0 = model(), h = M0.all.find(i => i.id === id && i.hh); if (h) { moveHH(M0, h, null, null); return; } }
   const M = model(), it = M.all.find(i => i.id === id); if (!it) return;
+  if (it.central) { centralGo(id); commit(true); toast('Weg: ' + it.text); return; }
   if (it.who === 'me') S.items = S.items.filter(i => i.id !== id); else out({ id, v: 'weg' });
   commit(true); toast('Weg: ' + it.text);
 }
 
 // ---------- drawing ----------
 const wide = () => innerWidth >= 900;
-const chip = (i, small) => `<div class="sp-item${i.own ? ' own' : ''}${small ? ' small' : ''}" data-a="spitem" data-id="${esc(i.id)}"><span class="sp-t">${esc(i.text)}${i.note ? `<small class="sp-n">${esc(i.note)}</small>` : ''}</span><span class="sp-m">${flagTags(i)}${small ? '' : `<span class="sp-o">${esc(nameOf(i.who).slice(0, 1))}</span>`}</span></div>`;
+const chip = (i, small) => `<div class="sp-item${i.own ? ' own' : ''}${small ? ' small' : ''}" data-a="spitem" data-id="${esc(i.id)}"><span class="sp-t">${esc(i.text)}${i.note ? `<small class="sp-n">${esc(i.note)}</small>` : ''}</span><span class="sp-m">${i.dod && i.dod.length ? `<span class="ftag sp-dp${i.dod.every(r => r.done) ? ' ok' : ''}">☑ ${i.dod.filter(r => r.done).length}/${i.dod.length}</span>` : ''}${flagTags(i)}${small ? '' : i.central ? '<span class="sp-o c" title="noch niemandem zugeteilt">📥</span>' : `<span class="sp-o">${esc(nameOf(i.who).slice(0, 1))}</span>`}</span></div>`;
 function column(M, col) {
   const who = sideOf(col);
   return `<div class="sp-col sp-p" data-col="${col}"><h3>${esc(nameOf(who))}</h3>${days().map(d => {
@@ -402,16 +442,33 @@ export function officeMine(d, on, quiet) {
   if (!quiet) toast('🏢 Büro-Tag' + (moved.length ? ' · verschoben: ' + moved.join(', ') : ''));
 }
 
+// ☑ Definition of done: a checklist per item (his ask 2026-11-29) – what has to be true before it counts as done
+function dodBox(it, can) {
+  const d = it.dod || [];
+  return `<div class="sp-dod"><p class="sp-dod-h">☑ Fertig, wenn… <span class="muted">${d.length ? d.filter(r => r.done).length + '/' + d.length : ''}</span></p>
+    ${d.map((r, k) => `<div class="sp-dod-r${r.done ? ' done' : ''}"><label><input type="checkbox" data-ch="spdodtick" data-i="${k}"${r.done ? ' checked' : ''}${can ? '' : ' disabled'}> <span>${esc(r.t)}</span></label>${can ? `<button class="sc-undo" data-a="spdodx" data-i="${k}" aria-label="Punkt löschen">✕</button>` : ''}</div>`).join('')}
+    ${can ? `<form class="add sp-dod-add" data-f="spdod"><input name="t" placeholder="Neuer Punkt…" autocomplete="off" enterkeyhint="done" maxlength="120"><button class="btn blue" aria-label="Punkt hinzufügen">+</button></form>` : ''}</div>`;
+}
+function setDod(id, f) {   // f(list) → new list; mine = on the item, theirs = post.sprint 'dod', central = only the one who typed it
+  const it = model().all.find(i => i.id === id); if (!it) return;
+  const d = cleanDod(f((it.dod || []).map(r => ({ ...r }))));
+  if (it.central) { const c = myCentral(id); if (!c) return; if (d.length) c.dod = d; else delete c.dod; }
+  else if (it.who === 'me') { const x = S.items.find(i => i.id === id); if (!x) return; if (d.length) x.dod = d; else delete x.dod; }
+  else out({ id, v: 'dod', d });
+  commit(true); render(); sheet(id);
+}
+export function dodAdd(t) { if (ui.spItem) setDod(ui.spItem, d => d.concat([{ t }])); const i = document.querySelector('form[data-f="spdod"] input'); if (i) i.focus(); }
+
 // the sheet (phone + tap on the board): who → which day / Liste / 🗑 / Merkmale
 function sheet(id) {
   const M = model(), it = M.all.find(i => i.id === id); if (!it) return closeModal();
-  const who = ui.spWho || it.who, cur = dayOf(it);
+  const who = ui.spWho || it.who || julia(), cur = it.central ? null : dayOf(it), cEdit = !it.central || !!myCentral(it.id);
   const whoBtn = w => `<button class="btn wide ${who === w ? '' : 'soft'}" data-a="spwho" data-v="${w}" ${it.own && w !== it.who ? 'disabled' : ''}>${esc(nameOf(w))}${it.own && w !== it.who ? ' · 🙋 nur ' + esc(nameOf(it.who)) : ''}</button>`;
-  modal(`<div class="sp-sheet"><p class="sp-who">${esc(nameOf(it.who))}</p><p class="psort-t">${esc(it.text)}</p><textarea class="sp-note" data-ch="spnote" rows="2" maxlength="500" placeholder="Beschreibung (optional) – worum geht es genau?">${esc(it.note || '')}</textarea><p class="sp-flags">${flagTags(it) || '<span class="muted">kein Merkmal</span>'} <button class="sc-undo" data-a="spflags">Merkmale ändern</button></p>
+  modal(`<div class="sp-sheet"><p class="sp-who">${it.central ? '📥 Für euch beide – wer übernimmt?' : esc(nameOf(it.who))}</p><p class="psort-t">${esc(it.text)}</p>${cEdit ? `<textarea class="sp-note" data-ch="spnote" rows="3" maxlength="1000" placeholder="Beschreibung (optional) – worum geht es, worauf achten?">${esc(it.note || '')}</textarea>` : it.note ? `<p class="sp-note-ro">${esc(it.note)}</p>` : ''}${dodBox(it, cEdit)}${it.central ? '' : `<p class="sp-flags">${flagTags(it) || '<span class="muted">kein Merkmal</span>'} <button class="sc-undo" data-a="spflags">Merkmale ändern</button></p>`}
     <div class="sp-whos">${whoBtn(julia())}${whoBtn(julia() === 'me' ? 'you' : 'me')}</div>
     <div class="sp-days">${days().map(d => { const here = who === it.who && cur === d, n = load(M, who, d) - (here ? 1 : 0), full = n >= capOf(M, who, d);
       return `<button class="btn ${here ? '' : 'soft'} sp-dbtn" data-a="spday" data-v="${d}" ${full ? 'disabled' : ''}><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>
-    <button class="btn soft wide" data-a="spday" data-v="">Zurück in die Liste</button>
+    <button class="btn soft wide" data-a="spday" data-v="">${it.central ? 'Ohne Tag an ' + esc(nameOf(who)) + ' geben' : 'Zurück in die Liste'}</button>
     <button class="btn soft wide" data-a="sptrash">🗑 Brauchen wir nicht mehr</button>
     <p style="text-align:center;margin:10px 0 0"><button class="sc-undo" data-a="close">Fertig</button></p></div>`, '', true);
 }
@@ -497,10 +554,13 @@ Object.assign(A, {
   spwho(el) { ui.spWho = el.dataset.v; sheet(ui.spItem); },
   spday(el) { const id = ui.spHH || ui.spItem; if (move(id, ui.spWho, el.dataset.v || null)) { ui.spHH = null; closeModal(); render(); } },
   sptrash() { trash(ui.spItem); closeModal(); render(); },
+  spdodtick(el) { const k = +el.dataset.i; setDod(ui.spItem, d => { if (d[k]) d[k].done = el.checked; return d; }); },
+  spdodx(el) { const k = +el.dataset.i; setDod(ui.spItem, d => d.filter((_, j) => j !== k)); },
   spnote(el) {   // 📝 the optional description: mine = on the item, theirs = travels in post.sprint
     const it = model().all.find(i => i.id === ui.spItem); if (!it) return;
-    const n = el.value.trim().slice(0, 500); if (n === (it.note || '')) return;
-    if (it.who === 'me') { const x = S.items.find(i => i.id === it.id); if (x) { if (n) x.note = n; else delete x.note; } } else out({ id: it.id, v: 'note', n });
+    const n = el.value.trim().slice(0, 1000); if (n === (it.note || '')) return;
+    if (it.central) { const c = myCentral(it.id); if (!c) return; if (n) c.note = n; else delete c.note; }
+    else if (it.who === 'me') { const x = S.items.find(i => i.id === it.id); if (x) { if (n) x.note = n; else delete x.note; } } else out({ id: it.id, v: 'note', n });
     commit(true); render(); toast(n ? '📝 Beschreibung gespeichert' : '📝 Beschreibung entfernt');
   },
   spflags() {
@@ -511,4 +571,4 @@ Object.assign(A, {
     } });
   },
 });
-export const _move = move;   // test hook: the same move as a drop
+export const _move = move, _trash = trash;   // test hooks: the same move / 🗑 as a drop

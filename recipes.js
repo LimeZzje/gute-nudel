@@ -15,6 +15,7 @@ import { render } from './app.js';
 import { budgetSet, euroR } from './budget.js';
 import { readDue } from './faellig.js';
 import { askNew } from './flags.js';
+import { addCentral, dodAdd } from './sprint.js';
 
 // ---------- 📷 photographed recipes + ✏️ own recipes ----------
 // Photos are shrunk on the phone (long side 2000 px, JPEG) – sharp enough to read, small enough to upload.
@@ -259,10 +260,11 @@ export const FORMS = {
   vorratadd(t) { S.vorratAdd = (S.vorratAdd || []).concat(t.split(',').map(x => x.trim()).filter(Boolean).map(x => { const a = splitAmount(x); return { id: uid(), text: a.name, qty: a.qty, ts: Date.now(), by: D.me() }; })); commit(true); },
   vorratset(t, form) { const id = form.dataset.id, q = parseQty(t) || (splitAmount('x ' + t).qty); if (!q) { toast('Menge nicht verstanden – z.B. „250 g“'); return; } useGroup(id, { set: q }); closeModal(); commit(true); },
   vaskset(t, form) { const id = form.dataset.id, q = parseQty(t); if (!q) { toast('Menge nicht verstanden – z.B. „200 g“'); return; } useGroup(id, { set: q }); vaskDone(id); },
-  spadd(t, form) {   // 🏃 a new to-do typed straight into the Sprint-Planung Liste, with an optional description
-    const ni = form.querySelector('input[name="n"]'), n = ni ? ni.value.trim().slice(0, 500) : '';
-    const it = { id: uid(), text: t, where: 'liste', created: Date.now(), pile: 'woche', pileTs: Date.now(), ...(n ? { note: n } : {}) };
-    S.items.push(it); commit(true); render(); askNew(it.id);
+  spdod(t) { dodAdd(t.slice(0, 120)); },   // ☑ a new point on the item's checklist (Sprint sheet)
+  spadd(t, form) {   // 🏃📥 typed into the Sprint-Planung Liste = a CENTRAL to-do (nobody's until handed out), optional description
+    const ni = form.querySelector('input[name="n"]'), n = ni ? ni.value.trim() : ''; if (ni) ni.value = '';
+    addCentral(t, n); commit(true); render(); toast('📥 In der Liste – für euch beide');
+    const i = document.querySelector('form[data-f="spadd"] input[name="t"]'); if (i) i.focus();
   },
   addlist(t, form) { const it = { id: uid(), text: t, where: 'liste', created: Date.now(), pile: 'woche', pileTs: Date.now(), ...dueOf(form) }; S.items.push(it); commit(); askNew(it.id); },   // 📚 G35: a new to-do lands in Diese Woche
   extra(t, form) {
