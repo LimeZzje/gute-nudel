@@ -259,6 +259,11 @@ export const FORMS = {
   vorratadd(t) { S.vorratAdd = (S.vorratAdd || []).concat(t.split(',').map(x => x.trim()).filter(Boolean).map(x => { const a = splitAmount(x); return { id: uid(), text: a.name, qty: a.qty, ts: Date.now(), by: D.me() }; })); commit(true); },
   vorratset(t, form) { const id = form.dataset.id, q = parseQty(t) || (splitAmount('x ' + t).qty); if (!q) { toast('Menge nicht verstanden – z.B. „250 g“'); return; } useGroup(id, { set: q }); closeModal(); commit(true); },
   vaskset(t, form) { const id = form.dataset.id, q = parseQty(t); if (!q) { toast('Menge nicht verstanden – z.B. „200 g“'); return; } useGroup(id, { set: q }); vaskDone(id); },
+  spadd(t, form) {   // 🏃 a new to-do typed straight into the Sprint-Planung Liste, with an optional description
+    const ni = form.querySelector('input[name="n"]'), n = ni ? ni.value.trim().slice(0, 500) : '';
+    const it = { id: uid(), text: t, where: 'liste', created: Date.now(), pile: 'woche', pileTs: Date.now(), ...(n ? { note: n } : {}) };
+    S.items.push(it); commit(true); render(); askNew(it.id);
+  },
   addlist(t, form) { const it = { id: uid(), text: t, where: 'liste', created: Date.now(), pile: 'woche', pileTs: Date.now(), ...dueOf(form) }; S.items.push(it); commit(); askNew(it.id); },   // 📚 G35: a new to-do lands in Diese Woche
   extra(t, form) {
     const n = workToday().length, stars = n < C.CAP ? 1 : 0;

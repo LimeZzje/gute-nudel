@@ -6,7 +6,7 @@
 // back to the Liste, 🗑, Merkmale. Moving between people leaves NO trace (G42 rule).
 // Wire: each phone posts its open to-dos (post.open, incl. sday + where) and its routine load per day (post.rt);
 // decisions on the partner's items travel in post.sprint = [{k, id, v, ts, day?, item?, f?}] (14 days), applied once
-// on the partner phone (S.sprintSeen):  v 'day' (day or null = back to the Liste) · 'weg' · 'take' · 'give' · 'flags'.
+// on the partner phone (S.sprintSeen):  v 'day' (day or null = back to the Liste) · 'weg' · 'take' · 'give' · 'flags' · 'note' (n = the optional description).
 import { addDays, closeModal, commit, esc, modal, parse, today, toast, uid } from './core.js';
 import * as C from './content.js';
 import * as D from './data.js';
@@ -21,8 +21,8 @@ import { scheduleChores } from './chores.js';
 
 const KEEP = 14 * 864e5, DAYS = 7;
 const mineOpen = () => S.items.filter(i => !i.chore && (i.where === 'liste' || i.where === 'heute'));
-const strip = i => ({ id: i.id, text: String(i.text || '').slice(0, 160), where: i.where, sday: i.sday || null, pile: i.pile || null, due: i.due || null, heavy: !!i.heavy, joy: !!i.joy, own: !!i.own, imp: !!i.imp, urg: !!i.urg, flagged: !!i.flagged, created: i.created || 0 });
-const carry = (from, to) => { for (const k of ['due', 'heavy', 'joy', 'imp', 'urg', 'flagged', 'pile']) if (from[k]) to[k] = from[k]; return to; };
+const strip = i => ({ id: i.id, text: String(i.text || '').slice(0, 160), where: i.where, sday: i.sday || null, pile: i.pile || null, due: i.due || null, heavy: !!i.heavy, joy: !!i.joy, own: !!i.own, imp: !!i.imp, urg: !!i.urg, flagged: !!i.flagged, created: i.created || 0, ...(i.note ? { note: String(i.note).slice(0, 500) } : {}) });
+const carry = (from, to) => { for (const k of ['due', 'heavy', 'joy', 'imp', 'urg', 'flagged', 'pile', 'note']) if (from[k]) to[k] = from[k]; return to; };
 const pending = () => (S.sprintOut || []).filter(e => Date.now() - e.ts < KEEP);
 const days = () => Array.from({ length: DAYS }, (_, n) => addDays(today(), n));
 // my routines per day (today = what is really on the page or done), for the greyed lines + the load
@@ -48,16 +48,18 @@ export const sprintPost = () => {
 };
 // the partner's open list as I see it: their post with my decisions not yet applied over there laid on top
 export function partnerOpen() {
-  const gone = new Set(), day = {}, fl = {};
+  const gone = new Set(), day = {}, fl = {}, nt = {};
   for (const e of pending()) {
     if (e.v === 'weg' || e.v === 'take') gone.add(e.id);
     else if (e.v === 'day') day[e.id] = e.day || null;
     else if (e.v === 'flags' && e.f) fl[e.id] = e.f;
+    else if (e.v === 'note') nt[e.id] = e.n || '';
   }
   const out = (S.partnerOpen || []).filter(i => !gone.has(i.id) && !S.items.some(x => x.id === i.id)).map(i => {
     const y = { ...i };
     if (i.id in day) { y.sday = day[i.id]; y.where = day[i.id] === today() ? 'heute' : 'liste'; }
     if (fl[i.id]) setFlags(y, fl[i.id]);
+    if (i.id in nt) { if (nt[i.id]) y.note = nt[i.id]; else delete y.note; }
     return y;
   });
   // my gifts still on their way: already theirs
@@ -85,6 +87,7 @@ export function sprintReceive(p) {
     const it = S.items.find(i => i.id === e.id && !i.chore);
     if (e.v === 'day') { if (it) setDay(it, e.day && e.day >= today() ? e.day : null); }
     else if (e.v === 'flags' && e.f) { if (it) setFlags(it, e.f); }
+    else if (e.v === 'note') { if (it) { if (e.n) it.note = String(e.n).slice(0, 500); else delete it.note; } }   // 📝 a description written on the other phone
     else if (e.v === 'office') { if (e.day >= today()) officeMine(e.day, !!e.on, true); }
     else if (e.v === 'rheavy') { const c = S.chores.find(x => x.id === e.id); if (c) { if (e.on) c.heavy = true; else delete c.heavy; } }
     else if (e.v === 'walks') { const c = S.chores.find(x => x.id === e.id); if (c) setWalks(c, e.days || [], e.n || {}); }
@@ -182,7 +185,7 @@ function trash(id) {
 
 // ---------- drawing ----------
 const wide = () => innerWidth >= 900;
-const chip = (i, small) => `<div class="sp-item${i.own ? ' own' : ''}${small ? ' small' : ''}" data-a="spitem" data-id="${esc(i.id)}"><span class="sp-t">${esc(i.text)}</span><span class="sp-m">${flagTags(i)}${small ? '' : `<span class="sp-o">${esc(nameOf(i.who).slice(0, 1))}</span>`}</span></div>`;
+const chip = (i, small) => `<div class="sp-item${i.own ? ' own' : ''}${small ? ' small' : ''}" data-a="spitem" data-id="${esc(i.id)}"><span class="sp-t">${esc(i.text)}${i.note ? `<small class="sp-n">${esc(i.note)}</small>` : ''}</span><span class="sp-m">${flagTags(i)}${small ? '' : `<span class="sp-o">${esc(nameOf(i.who).slice(0, 1))}</span>`}</span></div>`;
 function column(M, col) {
   const who = sideOf(col);
   return `<div class="sp-col sp-p" data-col="${col}"><h3>${esc(nameOf(who))}</h3>${days().map(d => {
@@ -196,6 +199,7 @@ function middle(M, withTrash = true) {
   const top = M.liste.filter(i => i.imp || i.urg || i.joy || (i.due && i.due <= addDays(today(), 3))), rest = M.liste.filter(i => !top.includes(i));
   const wait = [...rtNorm(M.rt.me._w).map(r => ({ ...r, who: 'me' })), ...rtNorm(M.rt.you._w).map(r => ({ ...r, who: 'you' }))];
   return `<div class="sp-col sp-mid"><div class="sp-liste sp-drop" data-zone="liste"><h3>Liste <span class="muted">${M.liste.length + wait.length}</span></h3>
+    <form class="add sp-add" data-f="spadd"><input name="t" placeholder="Neue Aufgabe…" autocomplete="off" enterkeyhint="next"><button class="btn blue" aria-label="Hinzufügen">+</button><input name="n" placeholder="Beschreibung (optional)" autocomplete="off" enterkeyhint="done"></form>
     ${wait.length ? `<div class="sp-sep">🔁 Routinen ohne Tag</div>${wait.map(r => rchip(r, '', r.who)).join('')}` : ''}
     ${M.liste.length || wait.length ? '' : '<p class="muted">Alles hat einen Tag. ✨</p>'}${top.map(i => chip(i)).join('')}${top.length && rest.length ? '<div class="sp-sep">Rest</div>' : ''}${rest.map(i => chip(i)).join('')}</div>
     ${withTrash ? '<div class="sp-trash sp-drop" data-zone="trash">🗑 Hierher ziehen = brauchen wir nicht mehr</div>' : ''}</div>`;
@@ -403,7 +407,7 @@ function sheet(id) {
   const M = model(), it = M.all.find(i => i.id === id); if (!it) return closeModal();
   const who = ui.spWho || it.who, cur = dayOf(it);
   const whoBtn = w => `<button class="btn wide ${who === w ? '' : 'soft'}" data-a="spwho" data-v="${w}" ${it.own && w !== it.who ? 'disabled' : ''}>${esc(nameOf(w))}${it.own && w !== it.who ? ' · 🙋 nur ' + esc(nameOf(it.who)) : ''}</button>`;
-  modal(`<div class="sp-sheet"><p class="sp-who">${esc(nameOf(it.who))}</p><p class="psort-t">${esc(it.text)}</p><p class="sp-flags">${flagTags(it) || '<span class="muted">kein Merkmal</span>'} <button class="sc-undo" data-a="spflags">Merkmale ändern</button></p>
+  modal(`<div class="sp-sheet"><p class="sp-who">${esc(nameOf(it.who))}</p><p class="psort-t">${esc(it.text)}</p><textarea class="sp-note" data-ch="spnote" rows="2" maxlength="500" placeholder="Beschreibung (optional) – worum geht es genau?">${esc(it.note || '')}</textarea><p class="sp-flags">${flagTags(it) || '<span class="muted">kein Merkmal</span>'} <button class="sc-undo" data-a="spflags">Merkmale ändern</button></p>
     <div class="sp-whos">${whoBtn(julia())}${whoBtn(julia() === 'me' ? 'you' : 'me')}</div>
     <div class="sp-days">${days().map(d => { const here = who === it.who && cur === d, n = load(M, who, d) - (here ? 1 : 0), full = n >= capOf(M, who, d);
       return `<button class="btn ${here ? '' : 'soft'} sp-dbtn" data-a="spday" data-v="${d}" ${full ? 'disabled' : ''}><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>
@@ -493,6 +497,12 @@ Object.assign(A, {
   spwho(el) { ui.spWho = el.dataset.v; sheet(ui.spItem); },
   spday(el) { const id = ui.spHH || ui.spItem; if (move(id, ui.spWho, el.dataset.v || null)) { ui.spHH = null; closeModal(); render(); } },
   sptrash() { trash(ui.spItem); closeModal(); render(); },
+  spnote(el) {   // 📝 the optional description: mine = on the item, theirs = travels in post.sprint
+    const it = model().all.find(i => i.id === ui.spItem); if (!it) return;
+    const n = el.value.trim().slice(0, 500); if (n === (it.note || '')) return;
+    if (it.who === 'me') { const x = S.items.find(i => i.id === it.id); if (x) { if (n) x.note = n; else delete x.note; } } else out({ id: it.id, v: 'note', n });
+    commit(true); render(); toast(n ? '📝 Beschreibung gespeichert' : '📝 Beschreibung entfernt');
+  },
   spflags() {
     const M = model(), it = M.all.find(i => i.id === ui.spItem); if (!it) return;
     askFlags(it, { whose: nameOf(it.who), skip: 'Abbrechen', done: f => {

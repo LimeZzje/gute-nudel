@@ -1583,6 +1583,13 @@ main:has(.spboard.wide) { max-width: none; }
 .spboard.wide .sp-liste { max-height: 78vh; overflow-y: auto; }
 .sp-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border-radius: 12px; padding: 10px 12px; margin: 0 0 6px; font-size: 17px; font-weight: 600; cursor: grab; box-shadow: var(--shadow); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .sp-item.small { font-size: 15px; padding: 7px 10px; box-shadow: none; border: 1px solid var(--line); }
+.sp-add { flex-wrap: wrap; margin: 4px 0 10px; }
+.sp-add input[name="t"] { flex: 1; min-width: 0; }
+.sp-add input[name="n"] { flex-basis: 100%; font-size: 15px; }
+.sp-t { min-width: 0; }
+.sp-n { display: block; font-weight: 400; font-size: 13px; opacity: .65; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-sheet .sp-note { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; resize: vertical; margin: 0 0 10px; }
+.sp-sheet .sp-note:focus { border-color: var(--blue); outline: none; }
 .sp-item.own { border-left: 4px solid var(--accent); }
 .sp-item.dragging { opacity: .35; }
 .sp-m { white-space: nowrap; }
