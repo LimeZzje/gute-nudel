@@ -1636,3 +1636,31 @@ main:has(.spboard.wide) { max-width: none; }
 .sp-off.on { opacity: 1; background: var(--accent2); font-weight: 800; }
 .sp-day.office { background: var(--paper2); }
 .fs-office.on { background: var(--accent2); }
+/* 🐕 G48 dog school v2: tricks, places, ladder */
+.dg-trick { border-top-color: var(--blue, #4a7bd0); }
+.dg-stepline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.dg-steps { display: inline-flex; gap: 3px; }
+.dg-steps i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: var(--paper2); color: var(--ink2); }
+.dg-steps i.on { background: color-mix(in srgb, var(--green) 35%, var(--card)); color: var(--ink); }
+.dg-steps i.now { background: var(--green); color: #fff; }
+.dg-how1 { margin: 2px 0; font-size: 16px; line-height: 1.45; }
+.dg-swap { margin-top: 0 !important; }
+.dg-wo { margin: 6px 0 4px; }
+.dg-places { display: flex; flex-wrap: wrap; gap: 6px; }
+.dg-pl { padding: 6px 10px; border: 2px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: 14px; color: var(--ink); }
+.dg-pl.on { border-color: var(--green); background: color-mix(in srgb, var(--green) 18%, var(--card)); font-weight: 800; }
+.dg-ladder { display: grid; gap: 8px; }
+.dg-rungs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dg-rungs li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--paper2); }
+.dg-rungs li.done { background: color-mix(in srgb, var(--green) 18%, var(--card)); }
+.dg-rungs li.open { outline: 2px solid var(--green); }
+.dg-rungs li.locked { opacity: .6; }
+.dg-ric { width: 28px; text-align: center; font-size: 18px; }
+.dg-gt { margin: 4px 0 0; }
+.dg-gate { margin: 0; padding-left: 4px; list-style: none; display: grid; gap: 4px; font-size: 15px; color: var(--ink2); }
+.dg-gate li.ok { color: var(--ink); font-weight: 700; }
+.dg-tricks { display: grid; gap: 6px; }
+.dg-trow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dg-mast { font-weight: 800; color: var(--green); }
+.dg-dot.hike { background: color-mix(in srgb, var(--gold) 35%, var(--card)); }
+.dg-opt.on { border-color: var(--green); }
