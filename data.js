@@ -306,6 +306,10 @@ export async function readEntdecker() {   // 🧭 the Entdecker recipes (kitchen
   if (!configured(getCfg()) || !navigator.onLine) return null;
   try { return (await getJSON('rezepte/entdecker.json')) || { recipes: [] }; } catch (e) { return null; }
 }
+export async function readClaudeInbox() {   // 📥 to-dos Claude drops for one of us (claude/inbox.json); null when offline
+  if (!configured(getCfg()) || !navigator.onLine) return null;
+  try { return (await getJSON('claude/inbox.json')) || { items: [] }; } catch (e) { return null; }
+}
 export async function readBook() {   // the shared recipe book Claude writes; null when offline/not set up
   if (!configured(getCfg()) || !navigator.onLine) return null;
   try { return (await getJSON('rezepte/buch.json')) || { recipes: [] }; } catch (e) { return null; }

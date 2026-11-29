@@ -11,6 +11,7 @@ import { A, S, ui } from './state.js';
 import { picCheer, picLS } from './einkauf.js';
 import { isPantry, vMatch } from './kochbuch.js';
 import { retryDish, retryInbox, syncBook } from './recipes.js';
+import { syncInbox } from './inbox.js';
 import { carDay, carDayLabel, carRange, isCar, newForMe } from './termine.js';
 import { myStats } from './home.js';
 import { babyParty, babyReconcile, gbParty, gbReconcile, snParty, snReconcile } from './events.js';
@@ -231,7 +232,7 @@ let syncing = false;
 export async function syncPost() {
   if (syncing || !D.canPost() || !navigator.onLine) return;
   syncing = true;
-  syncBook(); retryInbox(); retryDish(); retryBons();   // the shared recipe book + photos (recipes, dishes, 🧾 receipts) still waiting for their upload
+  syncBook(); syncInbox(); retryInbox(); retryDish(); retryBons();   // the shared recipe book + photos (recipes, dishes, 🧾 receipts) still waiting for their upload
   try {
     const p = (await D.readPartnerPost()) || { out: [], replies: [] };
     if (p.me && p.me === D.me()) return;              // never treat my own mailbox as the partner's
