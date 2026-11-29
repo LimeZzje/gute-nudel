@@ -257,6 +257,12 @@ export function entCard() {
   const X = ctx(), ks = new Set(X.cooked.map(c => c.k)).size;
   return `<div class="card e-entry"><button class="hcard" data-a="ent"><span class="vn-ic" aria-hidden="true">🧭</span><span class="hc-txt"><b>Über den Tellerrand</b><span class="muted">🛎 Klingeln, eine Haube heben · ${ks} von ${Object.keys(KN).length} Küchen entdeckt${X.liked.length ? ' · ♥ ' + X.liked.length : ''}</span></span><span class="hc-go">›</span></button></div>`;
 }
+// 🫧 the Home ring (user 2026-11-29): always there while the shelf has recipes; badge = dishes on "Das kochen wir"
+export function entBubble() {
+  if (!entRecipes().length) return null;
+  const X = ctx();
+  return { a: 'ent', ic: '🧭', l: 'Tellerrand', n: X.liked.length || 0, on: true };
+}
 // ⭐ a kitchen cooked from for the first time: +3 for me (the partner's phone gives them theirs). The kitchens we
 // had before the shelf existed are the silent baseline.
 export function entReconcile() {
