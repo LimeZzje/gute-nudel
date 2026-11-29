@@ -305,7 +305,7 @@ Object.assign(A, {
   shopdone() {
     closeModal();
     const got = shopList(shopMine()).filter(x => x.done); if (!got.length) return;
-    S.vorratAdd = (S.vorratAdd || []).concat(got.map(x => ({ id: uid(), text: itemName(x), qty: itemQty(x) || null, ...(x.q && !itemQty(x) ? { q: x.q } : {}), ts: Date.now(), by: D.me() })));
+    S.vorratAdd = (S.vorratAdd || []).concat(got.map(x => ({ id: uid(), text: itemName(x), qty: itemQty(x) || null, ...(x.q && !itemQty(x) ? { q: x.q } : {}), ...(x.from ? { from: x.from } : {}), ts: Date.now(), by: D.me() })));   // from: the recipe it was bought for (🔒 reserve.mjs, 2026-11-29)
     const gone = new Set(got.map(x => x.id)); S.shop = S.shop.filter(x => !gone.has(x.id)); commit(true); confetti(50);
     toast('🧊 ' + got.length + (got.length === 1 ? ' Sache' : ' Sachen') + ' im Vorrat');
   },

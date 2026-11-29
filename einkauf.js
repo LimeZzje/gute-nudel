@@ -179,7 +179,7 @@ function picArrived(d, items) {
     const sh = S.shop.find(x => !x.done && !gone.has(x.id) && x.pic && x.pic.id === a.id) || S.shop.find(x => !x.done && !gone.has(x.id) && byId.get(a.id) === Sh.norm(itemName(x)));
     if (sh) gone.add(sh.id);
     const k = byId.get(a.id), name = sh ? itemName(sh) : k ? k[0].toUpperCase() + k.slice(1) : a.name;
-    return { id: uid(), text: name, qty: picQty(a), ts: Date.now(), by: D.me(), pic: d.id, pb };   // pb: this batch (G28: two of his devices)
+    return { id: uid(), text: name, qty: picQty(a), ...(sh && sh.from ? { from: sh.from } : {}), ts: Date.now(), by: D.me(), pic: d.id, pb };   // from = 🔒 bought for that recipe   // pb: this batch (G28: two of his devices)
   });
   let miss = 0;
   S.shop.forEach(x => { if (!gone.has(x.id) && x.pic && x.pic.ts < at && !!x.me === mineOn()) { delete x.pic; miss++; } });   // (only the list of THIS account)   // was in the cart, didn't come: back on the list
