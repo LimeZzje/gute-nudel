@@ -376,7 +376,7 @@ function bathCard() {
   const got = bathGot(), n = BATH.need.length, all = got.length === n;
   const list = `<div class="dg-pick dg-need">${BATH.need.map((r, i) => needRow(r, i, got)).join('')}</div>`;
   // open while things are missing; once everything is there it folds away
-  return `<div class="sec-title">🛁 Baden <small class="muted">nur wenn er es braucht</small></div><div class="card dg-bath">
+  return `<div class="sec-title">🛁 Baden <small class="muted">etwa alle 4–6 Wochen</small></div><div class="card dg-bath">
     ${all ? `<details class="dg-basics"><summary>✅ Alles da zum Baden (${n} von ${n})</summary>${list}</details>`
       : `<p class="dg-why" style="margin-top:0"><b>🧴 Besorgen:</b> ${got.length} von ${n} da. Antippen, was du schon hast.</p>${list}`}
     <details class="dg-basics"><summary>🚿 So geht’s, Schritt für Schritt</summary>${bathList('ol', BATH.how)}</details>
