@@ -209,6 +209,50 @@ export const BASICS = [
   ['Immer nur eins schwerer machen.', 'Länger ODER weiter weg ODER mehr Ablenkung – nie alles gleichzeitig.'],
   ['Der richtige Moment.', 'Leicht hungrig lernt er am besten. Nicht direkt nach dem Fressen und nicht, wenn er völlig überdreht ist.'],
 ];
+// 🛁 the bath (user 2026-11-29): supplies, the steps, what to look out for. Reading only, nothing saved.
+export const BATH = {
+  need: [
+    ['Hundeshampoo.', 'Mild und extra für Hunde. Kein Menschen- oder Babyshampoo: Hundehaut hat einen anderen pH-Wert und trocknet davon aus.'],
+    ['Spülung oder Entwirrspray für Hunde.', 'Wollfell lässt sich damit viel leichter kämmen und verfilzt weniger.'],
+    ['Zupfbürste und Metallkamm.', 'Die Bürste mit den feinen Drahtborsten, dazu ein Kamm zum Nachprüfen. Für vorher und für das Föhnen danach.'],
+    ['Anti-Rutsch-Matte.', 'In die Wanne oder Dusche. Rutschen ist der häufigste Grund, warum Hunde das Baden hassen.'],
+    ['2–3 große Handtücher.', 'Eins davon schon vor der Wanne auf dem Boden.'],
+    ['Schleckmatte oder Leckerlis.', 'Schleckmatte mit Leberwurst oder Frischkäse an die Wand kleben. Erdnussmus nur ohne Xylit (Birkenzucker ist giftig für Hunde).'],
+    ['Becher oder Handbrause.', 'Mit sanftem Strahl. Ein Becher ist leiser und macht weniger Angst.'],
+    ['Waschlappen.', 'Fürs Gesicht.'],
+    ['Föhn.', 'Auf lauwarm und leise, wenn er ihn schon kennt. Sonst mehr Handtücher.'],
+    ['Haarsieb für den Abfluss.', 'Wolle haart kaum, aber was lose im Fell hängt, kommt beim Baden auf einmal heraus.'],
+  ],
+  how: [
+    ['Vorher eine Runde gehen.', 'Er hat sich gelöst und ist etwas müder.'],
+    ['Bis auf die Haut durchbürsten.', 'Wolle verfilzt von unten: Lage für Lage bürsten, dann muss der Kamm überall bis zur Haut durchgehen. Knoten müssen vorher raus, nass ziehen sie sich zu festen Platten zusammen. Typische Stellen: hinter den Ohren, Achseln, unter Halsband und Geschirr, Beine, Rutenansatz.'],
+    ['Alles bereitlegen, Tür zu.', 'Shampoo offen, Handtücher griffbereit, Schleckmatte an der Wand. Mittendrin kannst du ihn nicht allein lassen.'],
+    ['Er steigt selbst ein.', 'Mit Leckerli locken, nicht hineinheben oder -ziehen, wenn es geht. Auf der Matte gleich belohnen.'],
+    ['Wasser lauwarm.', 'Am Handgelenk testen, eher kühler als für dich. Bei den Hinterpfoten anfangen und langsam nach vorn, den Kopf auslassen.'],
+    ['Bis auf die Haut nass machen.', 'Wolle lässt Wasser erst abperlen und saugt sich nur langsam voll. Mit den Fingern durchkneten, bis es unten nass ist.'],
+    ['Shampoo verdünnt auftragen.', 'Im Becher mit Wasser mischen, vom Nacken nach hinten einmassieren. Bauch, Achseln, Pfoten und unter der Rute nicht vergessen.'],
+    ['Gesicht nur mit dem Waschlappen.', 'Feucht, ohne Shampoo. Kein Strahl auf den Kopf.'],
+    ['Ausspülen, dann noch einmal ausspülen.', 'Bis das Wasser klar abläuft und das Fell sich nicht mehr glitschig anfühlt. Wolle hält Shampoo fest, das dauert länger als das Waschen.'],
+    ['Spülung kurz einwirken lassen.', 'Durchs Fell verteilen, eine Minute warten, wieder gründlich ausspülen. Oder nach dem Abtrocknen Entwirrspray.'],
+    ['Wasser ausdrücken, schütteln lassen.', 'Dann mit dem Handtuch drücken und tupfen, nicht rubbeln: Rubbeln verfilzt die Wolle.'],
+    ['Trocken föhnen und dabei bürsten.', 'Bei Wolle der wichtigste Schritt: lauwarm, Föhn immer in Bewegung und eine Handbreit weg, Stelle für Stelle bis auf die Haut trocken bürsten. An der Luft getrocknet kräuselt sich die Wolle eng zusammen und verfilzt.'],
+    ['Zum Schluss mit dem Kamm prüfen.', 'Geht er überall bis zur Haut durch, ist er fertig.'],
+    ['Mit etwas Schönem aufhören.', 'Leckerli, Spiel oder Kauknochen. Danach flitzt er oft wild durch die Wohnung, das ist normal.'],
+  ],
+  care: [
+    ['Filz.', 'Findest du vor dem Baden Filz, der fest an der Haut sitzt: erst lösen oder scheren lassen, dann baden. Nie mit der Schere an der Haut herausschneiden, die Haut zieht sich in den Knoten hinein. Das ist Arbeit für die Schermaschine oder den Hundefriseur.'],
+    ['Ohren.', 'Kein Wasser hinein. Bei Pudeln wachsen Haare im Gehörgang, die Feuchtigkeit halten, und Hängeohren trocknen schlecht: danach die Ohrmuschel außen trocken tupfen. Schüttelt er Tage später oft den Kopf, kratzt sich oder riecht das Ohr: zum Tierarzt.'],
+    ['Augen und Nase.', 'Kein Shampoo ins Gesicht. Kommt doch etwas ins Auge, mit viel klarem Wasser spülen.'],
+    ['Shampoo-Reste.', 'Der häufigste Fehler. Reste jucken und machen schuppige Haut, besonders an Bauch und Achseln.'],
+    ['Wie oft.', 'Wolle fällt nicht aus und sammelt Schmutz: etwa alle 4–6 Wochen ist in Ordnung, am besten passend zum Scheren. Öfter trocknet die Haut aus. Bei Matsch reicht meist klares Wasser ohne Shampoo, danach trotzdem trocknen und bürsten.'],
+    ['Feuchte Wolle.', 'Wolle, die lange feucht bleibt, verfilzt, und die Haut darunter kann sich entzünden. Das gilt auch nach Regen. Im Winter erst raus, wenn er ganz trocken ist.'],
+    ['Hitze.', 'Föhn nie heiß und nie auf eine Stelle halten. Hechelt er stark, Pause machen.'],
+    ['Zeckenmittel.', 'Bei Spot-on-Tropfen in den Beipackzettel schauen: oft ein paar Tage davor und danach nicht baden.'],
+    ['Stress erkennen.', 'Zittern, Lecken über die Schnauze, steifer Körper, Rute unten: langsamer werden, Pause, belohnen. Lieber kurz und gut als gründlich und mit Kampf.'],
+    ['Wenn er die Wanne fürchtet.', 'Wie einen Trick aufbauen: erst nur auf die Matte in der trockenen Wanne und Leckerli, dann nasse Pfoten, dann mehr. Jedes Mal ein kleiner Schritt.'],
+    ['Die Gelegenheit nutzen.', 'Nass sieht man die Haut gut: nach Zecken, roten Stellen, Knubbeln und rissigen Ballen schauen.'],
+  ],
+};
 export const RES = [[0, '😕', 'Noch nicht'], [1, '🙂', 'Klappt meist'], [2, '🤩', 'Sitzt']];
 // 🗺️ the places ladder; the 5th rung is the hike
 export const PLACES = [[1, '🏘️', 'Ruhige Straße'], [2, '🌳', 'Park'], [3, '🚶', 'Belebter Park oder Stadt'], [4, '🌲', 'Kurzer Naturweg (ca. 3 km)'], [5, '🥾', 'Kleine Wanderung (5–8 km mit Pause)']];
@@ -322,6 +366,12 @@ function trickCard(d) {
     ${basicsHTML()}</div>`;
 }
 const basicsHTML = () => `<details class="dg-basics"><summary>🎓 So trainierst du Tricks – die Grundregeln</summary><ol>${BASICS.map(([t, x]) => `<li><b>${esc(t)}</b> ${esc(x)}</li>`).join('')}</ol></details>`;
+const bathList = (tag, rows) => `<${tag} style="margin:4px 0 0;padding-left:22px;display:grid;gap:6px;color:var(--ink2)">${rows.map(([t, x]) => `<li><b>${esc(t)}</b> ${esc(x)}</li>`).join('')}</${tag}>`;
+const bathCard = () => `<div class="sec-title">🛁 Baden <small class="muted">nur wenn er es braucht</small></div><div class="card dg-bath">
+    <details class="dg-basics"><summary>🧴 Das brauchst du</summary>${bathList('ul', BATH.need)}</details>
+    <details class="dg-basics"><summary>🚿 So geht’s, Schritt für Schritt</summary>${bathList('ol', BATH.how)}</details>
+    <details class="dg-basics"><summary>⚠️ Darauf achten</summary>${bathList('ul', BATH.care)}</details>
+  </div>`;
 // tap a trick in the overview: the whole trick, all 4 steps with tips (to read ahead)
 function trickInfo(id) {
   const tr = trById(id), M = MORE[id]; if (!tr || !M) return;
@@ -375,6 +425,7 @@ export function viewHund() {
     ${TRICKS.filter(x => open || !x.fun).map(x => `<button class="dg-trow" data-a="hundtinfo" data-tr="${x.id}"><span>${x.ic} <b>${esc(x.t)}</b></span>${trickDone(st[x.id]) ? '<span class="dg-mast">✓ sitzt</span>' : stepDots(st[x.id].s)}</button>`).join('')}
     <p class="muted dg-n">Tippen = alles zum Trick, alle 4 Schritte.</p>
   </div>`;
+  h += bathCard();
   h += `<div class="sec-title">📜 Gassi-Regeln <small class="muted">sieht auch ${esc(pn())}</small></div><div class="card">${rulesHTML()}</div>`;
   return h;
 }
