@@ -699,6 +699,15 @@ export const SHELVES = [
         'Gut zu wissen: Der Bonus wird pro Tag Elternzeit um 1/365 gekürzt. Resturlaub verfällt nicht, er wartet bis nach der Elternzeit.',
         'Warum: mehr Zeit daheim in den härtesten ersten Wochen, ohne Geld zu verlieren.',
       ] },
+    { id: 'burlaub', tick: 'p-urlaub', ic: '🏖️', t: 'Urlaub auf die Väterzeit legen: ganz daheim', sum: 'Im selben Gespräch. Acht Wochen ganz daheim statt 4 Tage arbeiten.',
+      pts: [
+        'In der Väterzeit arbeitet Stefan 4 Tage die Woche. Nimmt er an diesen 4 Tagen Urlaub, ist er ganz daheim, bei vollem Gehalt.',
+        'Das kostet 8 Wochen × 4 Tage = 32 Urlaubstage.',
+        'Da ist genug: 13 Resttage aus 2026 (dürfen bis Juni ins neue Jahr) plus 30 Tage für 2027. Wegen der Elternzeit im April gehen 2,5 Tage ab, es bleiben also etwa 8 Tage für den Rest von 2027.',
+        'Zuerst die 13 alten Tage verplanen, die verfallen im Juni.',
+        'Danach: Väterzeit + Urlaub ab der Geburt, dann Elternzeit 10. März bis 9. Mai. Stefan ist also von der Geburt bis Mai ohne Pause daheim.',
+        'Den Urlaub im ESS buchen, sobald die Väterzeit steht. Kommt das Baby früher oder später, verschiebt sich alles mit.',
+      ] },
     { id: 'bkkfragen', tick: 'p-kkfragen', ic: '📞', t: 'Krankenkasse: Julias drei Fragen', sum: 'Diese Woche. Davon hängt ab, wie viel Geld im ersten Jahr da ist.',
       pts: [
         'Mutterschaftsgeld: Ist der Antrag da, welche Art bekommt Julia, und ist es nicht weniger als ihr Krankengeld?',
