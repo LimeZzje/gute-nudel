@@ -709,15 +709,6 @@ export const SHELVES = [
         'Der Führungskraft kurz per Mail zusammenfassen, was besprochen ist (Vorlage hat Claude). Dann steht es schriftlich.',
         'Ab etwa 27. Dez.: Übergabe aktuell halten und die Abwesenheitsnotiz vorbereiten. Dann kannst du an jedem Tag einfach gehen.',
       ] },
-    { id: 'belternzeit', goal: '2026-12-11', due: { m: 2, d: -49 }, tick: 'p-elternzeit', ic: '🗓️', t: 'Elternzeit-Antrag an die Payroll schicken', sum: 'Im Dezember, gleich nach dem Gespräch. Spätestens sieben Wochen vor Beginn (etwa 20. Jan.).',
-      pts: [
-        'Bei uns: Stefan nimmt den 3. und 4. Lebensmonat, also etwa 10. März bis 9. Mai 2027 (bei Geburt am 10. Jan.).',
-        'Wohin: an die Payroll (PERS 02). Den Weg (HRdirect-Ticket oder Mail) klärst du im Gespräch.',
-        'Warum schon jetzt: SAP akzeptiert den errechneten Termin. Nach der Geburt verschieben sie die Daten mit der Geburtsurkunde. Dann musst du in der ersten Babywoche nicht an die Frist denken.',
-        'Text zum Kopieren: „Hiermit beantrage ich Elternzeit für den 3. und 4. Lebensmonat meines Kindes, voraussichtlich vom 10.03.2027 bis 09.05.2027 (errechneter Geburtstermin 10.01.2027). Weicht der Geburtstermin ab, verschiebt sich der Zeitraum entsprechend; die Geburtsurkunde reiche ich nach. Bitte bestätigt mir den Eingang.“',
-        'Achtung: Was im Antrag steht, gilt verbindlich für die ersten zwei Lebensjahre. Mehr Elternzeit in diesen zwei Jahren geht später nur, wenn SAP zustimmt.',
-        'Den Eingang bestätigen lassen und die Bestätigung aufheben, die braucht der Elterngeldantrag.',
-      ] },
     { id: 'bkkfragen', due: '2026-12-04', tick: 'p-kkfragen', ic: '📞', t: 'Krankenkasse: Julias drei Fragen', sum: 'Diese Woche. Davon hängt ab, wie viel Geld im ersten Jahr da ist.',
       pts: [
         'Mutterschaftsgeld: Ist der Antrag da, welche Art bekommt Julia, und ist es nicht weniger als ihr Krankengeld?',
@@ -758,9 +749,19 @@ export const SHELVES = [
       pts: [
         'Am Tag der Geburt: kurze Nachricht an die Führungskraft. „Es geht los, ab heute bin ich wie besprochen raus, die Buchungen im ESS mache ich in den nächsten Tagen.“',
         'Im ESS buchen: einen Tag Sonderurlaub (Geburt), die Väterzeit mit dem Abwesenheitstyp „Väter-/Mütterzeit“ (8 Wochen ab der Geburt) und den Urlaub auf die Väterzeit-Arbeitstage.',
-        'Eine Kopie der Geburtsurkunde an HRdirect oder die Payroll (PERS 02). Damit passen sie auch die Elternzeit an den echten Geburtstag an.',
+        'Eine Kopie der Geburtsurkunde an HRdirect oder die Payroll (PERS 02). Den Elternzeit-Antrag gleich mitschicken (nächste Karte), spätestens etwa zehn Tage nach der Geburt.',
         'Gleich mit anfragen: die Arbeitgeberbescheinigung fürs Elterngeld. Die stellt die Payroll erst nach der Geburt aus.',
         '250 € brutto Sonderzahlung kommen dann mit der nächsten Gehaltsabrechnung.',
+      ] },
+    { id: 'belternzeit', goal: { b: 7 }, due: { m: 2, d: -49 }, tick: 'p-elternzeit', ic: '🗓️', t: 'Elternzeit-Antrag an die Payroll schicken', sum: 'Nach der Geburt, zusammen mit der Geburtsurkunde. Spätestens etwa zehn Tage nach der Geburt.',
+      pts: [
+        'Bei uns: Stefan nimmt den 3. und 4. Lebensmonat. Bei Geburt am 10. Jan. ist das der 10. März bis 9. Mai 2027.',
+        'Stefans Plan (2. Dez.): erst nach der Geburt schicken, dann stehen die echten Daten fest und nichts muss verschoben werden.',
+        'Frist: sieben Wochen vor Beginn. Der 3. Lebensmonat beginnt etwa 59 bis 62 Tage nach der Geburt, also bleiben nur etwa zehn Tage. Wer das verpasst, kann erst später anfangen, und die Elterngeld-Monate passen nicht mehr.',
+        'Jetzt schon: den Antrag im Intranet ausfüllen und speichern. Nach der Geburt nur noch die Daten eintragen.',
+        'Wohin: an die Payroll (PERS 02), in dieselbe Mail oder dasselbe HRdirect-Ticket wie die Kopie der Geburtsurkunde.',
+        'Achtung: Was im Antrag steht, gilt verbindlich für die ersten zwei Lebensjahre. Mehr Elternzeit in diesen zwei Jahren geht später nur, wenn SAP zustimmt.',
+        'Den Eingang bestätigen lassen und die Bestätigung aufheben, die braucht der Elterngeldantrag.',
       ] },
     { id: 'bkasse', due: { b: 28 }, tick: 'p-kasse', ic: '💳', t: 'Krankenversicherung fürs Baby', sum: 'In den ersten Wochen anmelden. Versichert ist es ab der Geburt.',
       pts: [
