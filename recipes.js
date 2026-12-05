@@ -3,7 +3,7 @@ import * as C from './content.js';
 import * as K from './cookbook.js';
 import * as D from './data.js';
 import * as Bk from './book.js';
-import { $, closeModal, commit, esc, floatStar, modal, pick, shortDate, toast, today, uid, workToday } from './core.js';
+import { $, closeModal, commit, esc, floatStar, modal, pick, shortDate, toast, today, uid, workToday, capToday } from './core.js';
 import { A, S, ui } from './state.js';
 import { earn, parseQty, pn, shopMine, splitAmount, useGroup, vaskDone } from './sync.js';
 import { firstEmoji } from './chores.js';
@@ -268,7 +268,7 @@ export const FORMS = {
   },
   addlist(t, form) { const it = { id: uid(), text: t, where: 'liste', created: Date.now(), pile: 'woche', pileTs: Date.now(), ...dueOf(form) }; S.items.push(it); commit(); askNew(it.id); },   // 📚 G35: a new to-do lands in Diese Woche
   extra(t, form) {
-    const n = workToday().length, stars = n < C.CAP ? 1 : 0;
+    const n = capToday(), stars = n < C.CAP ? 1 : 0;
     S.log.push({ id: uid(), text: t, kind: 'extra', day: today(), ts: Date.now(), stars }); earn(stars);
     S.today.planned = true;
     floatStar(form.querySelector('button'), stars ? '+1 ⭐' : '✓'); toast(pick(C.PRAISE) + (stars ? ' +1 ⭐' : ''));

@@ -3,7 +3,7 @@
 // ticked it offers one more at a time up to the 10 stars. Her own choice (☀, Aus der Liste holen, add field) still wins.
 // State: S.today.built (done for today), S.today.picked = [{id, why}], S.today.nope = ids not again today.
 import * as C from './content.js';
-import { addDays, commit, scheinOn, today, toast, workToday } from './core.js';
+import { addDays, commit, scheinOn, today, toast, workToday, capToday } from './core.js';
 import { planAhead } from './chores.js';
 import { eisen, isUrg } from './flags.js';
 import { A, S } from './state.js';
@@ -77,7 +77,7 @@ export const whyFor = id => ((S.today.picked || []).find(p => p.id === id) || {}
 // "Noch N bis zu deinen 10 Sternen": only once everything on the page is ticked
 export function offerLeft() {
   const T = S.today; if (!T.built || scheinOn() || onPage().length) return 0;
-  const n = C.CAP - workToday().length - dogStarsToday();
+  const n = C.CAP - capToday() - dogStarsToday();
   if (n <= 0 || !workToday().length) return 0;
   return nextPicks(1, new Set(T.nope || [])).length ? n : 0;
 }

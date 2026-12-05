@@ -8,7 +8,7 @@
 // 🗺️ places ladder up to a small hike: rung done = 3 walks there with leash ≥ 4; the hike also needs the skill gate.
 import * as C from './content.js';
 import * as D from './data.js';
-import { closeModal, commit, dayLog, esc, floatStar, modal, parse, today, undoToast, workToday } from './core.js';
+import { closeModal, commit, dayLog, esc, floatStar, modal, parse, today, undoToast, workToday, capToday } from './core.js';
 import { A, S, ui } from './state.js';
 import { earn, pn } from './sync.js';
 import { render } from './app.js';
@@ -353,7 +353,7 @@ export function dogHomeCard() {
 }
 export const dogRulesLink = () => dogHere() ? '' : `<button class="gamelink dglink" data-a="hundregeln">🐕 <b>Gassi-Regeln</b></button>`;
 
-const starBtn = () => workToday().length + dogStarsToday() < C.CAP ? ' · +1 ⭐' : '';
+const starBtn = () => capToday() + dogStarsToday() < C.CAP ? ' · +1 ⭐' : '';
 const stepDots = s => `<span class="dg-steps" aria-label="Schritt ${s} von 4">${[1, 2, 3, 4].map(i => `<i class="${i < s ? 'on' : i === s ? 'now' : ''}">${i}</i>`).join('')}</span>`;
 function trickCard(d) {
   const q = trickPick(), tr = d ? trById(d.tr) : q.tr, s = d ? d.step : q.s, M = MORE[tr.id] || {};
@@ -513,7 +513,7 @@ Object.assign(A, {
   hundres(el) {
     if (dogDoneToday()) return closeModal();
     const tr = trById(el.dataset.tr); if (!tr) return;
-    const s = trickState()[tr.id].s, stars = workToday().length + dogStarsToday() < C.CAP ? 1 : 0;
+    const s = trickState()[tr.id].s, stars = capToday() + dogStarsToday() < C.CAP ? 1 : 0;
     S.log.push({ id: 'dog-' + today(), text: '🐕 Trick: ' + tr.t, kind: 'dog', tr: tr.id, step: s, res: +el.dataset.v, day: today(), ts: Date.now(), stars });
     earn(stars); closeModal(); commit();
     const after = trickState()[tr.id];
@@ -522,7 +522,7 @@ Object.assign(A, {
   hunddone(el) {
     if (dogDoneToday()) return;
     const ex = exById(el.dataset.ex); if (!ex) return;
-    const stars = workToday().length + dogStarsToday() < C.CAP ? 1 : 0;
+    const stars = capToday() + dogStarsToday() < C.CAP ? 1 : 0;
     S.log.push({ id: 'dog-' + today(), text: '🐕 Hundeschule: ' + ex.t, kind: 'dog', ex: ex.id, day: today(), ts: Date.now(), stars });
     earn(stars); floatStar(el, stars ? '+1 ⭐' : '✓'); commit();
   },

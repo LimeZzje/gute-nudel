@@ -6,7 +6,7 @@
 // He asks for one of hers with a "want" (her phone turns it into an offer). He can tick one of hers: "doneFor".
 // State: S.bz = {on, review, u} (the newer of both phones wins), S.partnerBz, S.partnerHaus, S.adopted, S.bzWant, S.bzDone, S.pdoneSeen.
 import * as D from './data.js';
-import { addDays, commit, esc, longDate, shortDate, today, toast, uid, workToday } from './core.js';
+import { addDays, commit, esc, longDate, shortDate, today, toast, uid, workToday, capToday } from './core.js';
 import { A, S, ui } from './state.js';
 import * as C from './content.js';
 import { choreDone, choreNext, isDaily, plannedDay } from './chores.js';
@@ -115,7 +115,7 @@ Object.assign(A, {
   },
   bzdone(el) {   // he did one of hers: his star (inside the cap), her phone marks it done without a name
     const h = (S.partnerHaus || []).find(x => x.id === el.dataset.id); if (!h) return;
-    const t = today(), stars = workToday().length < C.CAP ? 1 : 0;
+    const t = today(), stars = capToday() < C.CAP ? 1 : 0;
     S.log.push({ id: uid(), text: h.name, kind: 'task', day: t, ts: Date.now(), stars });
     earn(stars);
     S.bzDone = (S.bzDone || []).concat([{ id: uid(), cid: h.id, day: t }]).slice(-60);

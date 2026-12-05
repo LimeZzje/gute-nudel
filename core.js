@@ -12,7 +12,7 @@ import { dueTag, pushSync } from './faellig.js';
 import { knBtn } from './kniff.js';
 import { flagTags } from './flags.js';
 
-export const VERSION = '2026-12-02.2';
+export const VERSION = '2026-12-05.1';
 
 export const $ = s => document.querySelector(s);
 export const tags = (i, tap) => (i.chore ? choreTag(i) : i.list ? toolBtns(null, i) : '') + (i.quest ? `<span class="tag">${i.quest} Doppel-Quest</span>` : '') + (i.from ? `<span class="tag">von ${esc(i.from)}</span>` : '') + (i.back ? `<span class="tag">zurück: ${esc(i.back)}</span>` : '') + (i.urgent ? '<span class="tag hot">bitte heute</span>' : '') + dueTag(i, tap) + flagTags(i);   // 🏷️ G43
@@ -38,6 +38,7 @@ export const isWork = e => e.kind === 'task' || e.kind === 'extra';
 export const isRest = e => e.kind === 'rest';
 export const dayLog = k => S.log.filter(e => e.day === k);
 export const workToday = () => dayLog(today()).filter(isWork);
+export const capToday = () => workToday().filter(e => !e.free).length;   // the 10-star cap: big-box routine closes (free) don't take a slot
 // "Tag geschafft" only in the evening: before S.endTime (default 18:00) a ticked-off page is just "Alles abgehakt"
 export const endTime = () => S.endTime || '18:00';
 export const evening = () => { const n = new Date(), hm = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); return n.getHours() < 3 || hm >= endTime(); };

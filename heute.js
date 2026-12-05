@@ -1,7 +1,7 @@
 // HEUTE (today's page: plan, tick, mood) and LISTE (everything not planned for today).
 import * as C from './content.js';
 import * as D from './data.js';
-import { addDays, allTicked, commit, confetti, dayDone, endTime, esc, evening, floatStar, longDate, modal, monday, tags, today, uid, weekDays, workToday } from './core.js';
+import { addDays, allTicked, commit, confetti, dayDone, endTime, esc, evening, floatStar, longDate, modal, monday, tags, today, uid, weekDays, workToday, capToday } from './core.js';
 import { S, ui } from './state.js';
 import { answerDone, earn, pn } from './sync.js';
 import { choreDone, choreRhythm, openParts, partLabel, partsOf } from './chores.js';
@@ -110,37 +110,38 @@ function againBtn(e, done) {
 }
 export function again(cid, el) {
   const c = S.chores.find(x => x.id === cid); if (!c) return;
-  const n = workToday().length + dogStarsToday(), stars = n < C.CAP ? 1 : 0;
+  const n = capToday() + dogStarsToday(), stars = n < C.CAP ? 1 : 0;
   floatStar(el, stars ? '+1 ⭐' : '✓');
   S.log.push({ id: uid(), text: c.name, kind: 'task', day: today(), ts: Date.now(), stars, againOf: c.id });
   earn(stars); afterWork(n + 1); askMood(S.log[S.log.length - 1]);
 }
-// tick some open parts (one star each inside the cap); ticking the last open part finishes the routine
-export function tickParts(it, c, ids, el) {
+// tick some open parts (one star each inside the cap); ticking the last open part finishes the routine.
+// free = the big routine box ("alles erledigt"): closes the rest without stars, only parts ticked one by one pay (his pick 12-05)
+export function tickParts(it, c, ids, el, free) {
   const open0 = openParts(c);
   if (!open0.length && partsOf(c).length) return finishRound(it, c, el);   // every part already ticked: the main box closes the routine
   ids = ids.filter(x => open0.includes(x)); if (!ids.length) return;
-  const n0 = workToday().length + dogStarsToday(), guess = ids.filter((_, k) => n0 + k < C.CAP).length;
+  const n0 = capToday() + dogStarsToday(), guess = free ? 0 : ids.filter((_, k) => n0 + k < C.CAP).length;
   const row = el && el.closest(ids.length === open0.length ? '.item' : '.part'); if (row) row.classList.add('done', 'ticking');
   floatStar(el, guess ? '+' + guess + ' ⭐' : '✓');
   setTimeout(() => {
     // recount now: two parts tapped within the 650 ms both saw the other still open, so neither closed the routine (Küche aufräumen 11-28)
     const open = openParts(c); ids = ids.filter(x => open.includes(x)); if (!ids.length) return;
     if (!S.items.includes(it)) return;
-    const last = ids.length === open.length, n = workToday().length + dogStarsToday();
-    const got = ids.map((_, k) => n + k < C.CAP ? 1 : 0), sum = got.reduce((a, b) => a + b, 0);
+    const last = ids.length === open.length, n = capToday() + dogStarsToday();
+    const got = ids.map((_, k) => !free && n + k < C.CAP ? 1 : 0), sum = got.reduce((a, b) => a + b, 0);
     const prevRound = (c.round || []).slice(), prevLast = c.last || null, prevMoved = c.moved || null, d = today();
     ids.forEach((pid, k) => {
       const p = partsOf(c).find(x => x.id === pid), fin = last && k === ids.length - 1;
-      S.log.push({ id: uid(), text: c.name + ': ' + p.name, kind: 'task', day: d, ts: Date.now() + k, stars: got[k], partOf: c.id, part: pid,
+      S.log.push({ id: uid(), text: c.name + ': ' + p.name, kind: 'task', day: d, ts: Date.now() + k, stars: got[k], partOf: c.id, part: pid, ...(free ? { free: 1 } : {}),
         ...(fin ? { chore: c.id, prevLast, prevMoved, prevRound: prevRound.concat(ids.slice(0, -1)) } : {}) });
     });
     earn(sum);
-    if (!last) { c.round = prevRound.concat(ids); afterWork(n + ids.length); return; }
+    if (!last) { c.round = prevRound.concat(ids); afterWork(n + (free ? 0 : ids.length)); return; }
     S.items = S.items.filter(i => i !== it);
     choreDone(c, d);
     if (c.reward) S.gifts.push({ id: uid(), cid: c.id, day: d, icon: c.icon, name: c.name, reward: c.reward });
-    afterWork(n + ids.length, answerDone(it));
+    afterWork(n + (free ? 0 : ids.length), answerDone(it));
     askMood(S.log[S.log.length - 1]);
     choreFlow(c, null);
   }, 650);
@@ -159,17 +160,17 @@ function finishRound(it, c, el) {
     S.items = S.items.filter(i => i !== it);
     choreDone(c, d);
     if (c.reward) S.gifts.push({ id: uid(), cid: c.id, day: d, icon: c.icon, name: c.name, reward: c.reward });
-    afterWork(workToday().length + dogStarsToday(), answerDone(it));
+    afterWork(capToday() + dogStarsToday(), answerDone(it));
     choreFlow(c, null);
   }, 650);
 }
 export function tick(id, el) {
   const it = S.items.find(i => i.id === id); if (!it) return;
   const pc = it.chore && S.chores.find(c => c.id === it.chore);
-  if (pc && partsOf(pc).length) return tickParts(it, pc, openParts(pc), el);   // 🧩 the main box = "alles erledigt"
+  if (pc && partsOf(pc).length) return tickParts(it, pc, openParts(pc), el, true);   // 🧩 the main box = "alles erledigt", no stars
   const row = el && el.closest('.item');
   if (row) row.classList.add('done', 'ticking', 'leaving');
-  const n = workToday().length + dogStarsToday(), stars = n < C.CAP ? 1 : 0;   // 🐕 a dog session's star counts into the cap
+  const n = capToday() + dogStarsToday(), stars = n < C.CAP ? 1 : 0;   // 🐕 a dog session's star counts into the cap
   floatStar(el, stars ? '+1 ⭐' : '✓');
   setTimeout(() => {
     S.items = S.items.filter(i => i !== it);
