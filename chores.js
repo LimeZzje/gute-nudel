@@ -3,7 +3,7 @@ import * as C from './content.js';
 import { $, addDays, esc, modal, parse, scheinOn, shortDate, today } from './core.js';
 import { S, ui } from './state.js';
 import * as D from './data.js';
-import { walkCount, walkLines, walksInit } from './walks.js';
+import { isWalky, walkCount, walkLines, walksInit } from './walks.js';
 import { isOfficeMe, routineRoom } from './office.js';
 import { pn } from './sync.js';
 import { buildDay } from './builder.js';
@@ -69,7 +69,9 @@ export function seltenKeep(c) { delete c.slid; delete c.slidOn; }
 // 🧩 G33 parts inside a routine: c.parts = [{id, name}], c.round = part ids ticked in the running round
 export const partsOf = c => (c && Array.isArray(c.parts) ? c.parts.filter(p => p && p.name) : []);
 export const openParts = c => partsOf(c).filter(p => !(c.round || []).includes(p.id)).map(p => p.id);
-export const partLabel = c => { const n = partsOf(c).length, o = openParts(c).length; return n ? (o === n ? n + ' Teile' : 'noch ' + o + ' von ' + n) : ''; };
+// pick-one mode (his pick 12-05, Gassi = walk kinds): any ONE part finishes the routine, nothing carries over. Default on for Gassi, else c.pick
+export const isPick = c => !!c && partsOf(c).length > 0 && (c.pick !== undefined ? !!c.pick : isWalky(c));
+export const partLabel = c => { const n = partsOf(c).length, o = openParts(c).length; return n ? isPick(c) ? 'eins von ' + n : (o === n ? n + ' Teile' : 'noch ' + o + ' von ' + n) : ''; };
 export function choreNext(c) { // the next day it is due (today, if it still is)
   const d = today(), doneToday = S.log.some(e => e.day === d && e.chore === c.id);
   for (let n = doneToday ? 1 : 0; n <= 400; n++) { const k = addDays(d, n); if (choreDue(c, k)) return k; }
@@ -199,7 +201,7 @@ export function rollover() {
   if (S.today.day === d) return false;
   if (S.today.day) { // yesterday's leftovers go back to the top of the list, marked "von gestern" — chores just come back when due
     const old = S.today.day;   // 🧩 G33: a started round still open → back as ONE line with the open parts (a weekday one slides like G30)
-    for (const c of S.chores) if ((c.round || []).length && openParts(c).length && !S.log.some(e => e.day === old && e.chore === c.id) && !(c.moved && c.moved.to > old)) slide(c, old);
+    for (const c of S.chores) if (!isPick(c) && (c.round || []).length && openParts(c).length && !S.log.some(e => e.day === old && e.chore === c.id) && !(c.moved && c.moved.to > old)) slide(c, old);
     S.items = S.items.filter(i => !(i.chore && i.where === 'heute') && !i.gm);   // 🐶 walk lines are for their day only
     S.items.forEach(i => { i.carried = false; });
     const left = S.items.filter(i => i.where === 'heute');
@@ -259,7 +261,8 @@ export function choreModal() {
     <p class="muted" style="font-weight:800;margin:12px 0 4px">🧩 Teile <span style="font-weight:400">(optional)</span></p>
     ${(e.parts || []).map(p => `<div class="ce-prow"><input class="ce-part" data-pid="${p.id}" value="${esc(p.name)}" autocomplete="off"><button class="mini-btn" data-a="cepartdel" data-v="${p.id}" aria-label="Teil entfernen">✕</button></div>`).join('')}
     <div class="ce-prow"><input id="ce-newpart" value="${esc(e.newPart || '')}" placeholder="${(e.parts || []).length ? 'Noch ein Teil…' : 'z.B. Wanne'}" autocomplete="off"><button class="mini-btn" data-a="cepartadd" aria-label="Teil hinzufügen">+</button></div>
-    <p class="hint">Fertig, wenn alle Teile abgehakt sind. Jeder Teil gibt einen Stern.</p>
+    ${(e.parts || []).length ? `<div class="chips"><button class="chip ${e.pick ? 'on' : ''}" data-a="cepick">☝️ Eins davon reicht</button></div>` : ''}
+    <p class="hint">${e.pick && (e.parts || []).length ? 'Fertig mit einem Teil (z.B. eine Gassi-Art). Der Teil gibt einen Stern, die anderen fallen weg.' : 'Fertig, wenn alle Teile abgehakt sind. Jeder Teil gibt einen Stern.'} Der große Haken schließt ohne Stern.</p>
     <div class="chips" style="margin-top:8px"><button class="chip ${e.kind === 'haus' ? 'on' : ''}" data-a="cekind" data-v="haus">🏠 Haushalt</button><button class="chip ${e.kind === 'eigen' ? 'on' : ''}" data-a="cekind" data-v="eigen">🌱 Für mich</button><button class="chip ${e.again ? 'on' : ''}" data-a="ceagain">➕ Mehrmals am Tag</button></div>
     ${bzEditorChip(e)}
     <p class="muted" style="font-weight:800;margin:12px 0 4px">🎁 Belohnung danach (am selben Tag)</p>

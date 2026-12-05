@@ -4,7 +4,7 @@ import * as D from './data.js';
 import { addDays, allTicked, commit, confetti, dayDone, endTime, esc, evening, floatStar, longDate, modal, monday, tags, today, uid, weekDays, workToday, capToday } from './core.js';
 import { S, ui } from './state.js';
 import { answerDone, earn, pn } from './sync.js';
-import { choreDone, choreRhythm, openParts, partLabel, partsOf } from './chores.js';
+import { choreDone, choreRhythm, isPick, openParts, partLabel, partsOf } from './chores.js';
 import { carToday } from './termine.js';
 import { dueBtns, dueCard, dueField, dueSort, dueDays, SOON } from './faellig.js';
 import { knAsk, knChoreTrick } from './kniff.js';
@@ -104,7 +104,7 @@ function partRows(i) {
 // ➕ "mehrmals am Tag" (Kochen, Gassi): the newest entry of today gets a small "+ nochmal" – never an open debt
 function againBtn(e, done) {
   const cid = e.chore || e.againOf, c = cid && S.chores.find(x => x.id === cid);
-  if (!c || !c.again || e.partOf) return '';
+  if (!c || !c.again || (e.partOf && !isPick(c))) return '';
   const last = done.filter(x => (x.chore || x.againOf) === cid).pop();
   return last === e ? `<button class="mini-btn again" data-a="again" data-id="${c.id}">+ nochmal</button>` : '';
 }
@@ -121,14 +121,16 @@ export function tickParts(it, c, ids, el, free) {
   const open0 = openParts(c);
   if (!open0.length && partsOf(c).length) return finishRound(it, c, el);   // every part already ticked: the main box closes the routine
   ids = ids.filter(x => open0.includes(x)); if (!ids.length) return;
+  const pick = isPick(c); if (pick) ids = ids.slice(0, 1);   // ☝️ pick-one: one part = the whole routine
   const n0 = capToday() + dogStarsToday(), guess = free ? 0 : ids.filter((_, k) => n0 + k < C.CAP).length;
-  const row = el && el.closest(ids.length === open0.length ? '.item' : '.part'); if (row) row.classList.add('done', 'ticking');
+  const row = el && el.closest(pick || ids.length === open0.length ? '.item' : '.part'); if (row) row.classList.add('done', 'ticking');
   floatStar(el, guess ? '+' + guess + ' ⭐' : '✓');
   setTimeout(() => {
     // recount now: two parts tapped within the 650 ms both saw the other still open, so neither closed the routine (Küche aufräumen 11-28)
     const open = openParts(c); ids = ids.filter(x => open.includes(x)); if (!ids.length) return;
     if (!S.items.includes(it)) return;
-    const last = ids.length === open.length, n = capToday() + dogStarsToday();
+    if (pick) ids = ids.slice(0, 1);
+    const last = pick || ids.length === open.length, n = capToday() + dogStarsToday();
     const got = ids.map((_, k) => !free && n + k < C.CAP ? 1 : 0), sum = got.reduce((a, b) => a + b, 0);
     const prevRound = (c.round || []).slice(), prevLast = c.last || null, prevMoved = c.moved || null, d = today();
     ids.forEach((pid, k) => {
@@ -167,20 +169,21 @@ function finishRound(it, c, el) {
 export function tick(id, el) {
   const it = S.items.find(i => i.id === id); if (!it) return;
   const pc = it.chore && S.chores.find(c => c.id === it.chore);
-  if (pc && partsOf(pc).length) return tickParts(it, pc, openParts(pc), el, true);   // 🧩 the main box = "alles erledigt", no stars
+  if (pc && partsOf(pc).length && !isPick(pc)) return tickParts(it, pc, openParts(pc), el, true);   // 🧩 the main box = "alles erledigt", no stars
+  const free = !!(pc && partsOf(pc).length);   // ☝️ a pick-one routine closed by the big box: done, no star, no part claimed
   const row = el && el.closest('.item');
   if (row) row.classList.add('done', 'ticking', 'leaving');
-  const n = capToday() + dogStarsToday(), stars = n < C.CAP ? 1 : 0;   // 🐕 a dog session's star counts into the cap
+  const n = capToday() + dogStarsToday(), stars = !free && n < C.CAP ? 1 : 0;   // 🐕 a dog session's star counts into the cap
   floatStar(el, stars ? '+1 ⭐' : '✓');
   setTimeout(() => {
     S.items = S.items.filter(i => i !== it);
     const ch = it.chore && S.chores.find(c => c.id === it.chore);
-    S.log.push({ id: uid(), text: it.text, kind: 'task', day: today(), ts: Date.now(), stars, ...(it.hh ? { hh: it.hh.k, hhc: it.hh.cid } : {}), ...(it.gm ? { gm: it.id } : {}), ...(it.did ? { did: it.did, from: it.from } : {}), ...(ch ? { chore: ch.id, prevLast: ch.last || null, prevMoved: ch.moved || null } : {}) });
+    S.log.push({ id: uid(), text: it.text, kind: 'task', day: today(), ts: Date.now(), stars, ...(it.hh ? { hh: it.hh.k, hhc: it.hh.cid } : {}), ...(it.gm ? { gm: it.id } : {}), ...(it.did ? { did: it.did, from: it.from } : {}), ...(ch ? { chore: ch.id, prevLast: ch.last || null, prevMoved: ch.moved || null } : {}), ...(free ? { free: 1 } : {}) });
     earn(stars);
     if (ch) { choreDone(ch, today()); if (ch.reward) S.gifts.push({ id: uid(), cid: ch.id, day: today(), icon: ch.icon, name: ch.name, reward: ch.reward }); }
     const combo = S.combo && S.combo.iid === it.id && S.combo.phase === 'work' && C.COMBOS.find(c => c.id === S.combo.id);
     if (combo) S.combo.phase = 'reward';
-    afterWork(n + 1, answerDone(it));
+    afterWork(n + (free ? 0 : 1), answerDone(it));
     askMood(S.log[S.log.length - 1]);
     choreFlow(ch, combo);
   }, 650);
