@@ -133,7 +133,11 @@ export const itemQty = x => x.qty !== undefined ? x.qty : splitAmount(x.text).qt
 // (older records were {id: <item id>, ts} = all gone)
 // one Picnic delivery = one set in the Vorrat: when both phones moved the same delivery in (2026-10-20: both opened the app
 // in the same minute and everything was there twice), only the person who added it first counts — same answer on both phones
-export const vorratAdds = () => [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || []), ...((S.claudeVorrat || {}).add || [])].filter(Boolean);   // + 🧾 Claude's receipt adds (G23)
+// 🏷️ his ask 2026-12-07: Claude cleans the names (Gut&Günstig Spaghetti → Spaghetti, Fond → Gemüsefond) through
+// post/claude.json vorrat.ren = {addId: name} (tools/rezepte.py namen); the raw name stays in x.raw
+export const vorratAdds = () => { const ren = (S.claudeVorrat || {}).ren || {};
+  return [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || []), ...((S.claudeVorrat || {}).add || [])].filter(Boolean)   // + 🧾 Claude's receipt adds (G23)
+    .map(x => ren[x.id] && ren[x.id] !== x.text ? { ...x, text: ren[x.id], raw: x.text } : x); };
 export function picOwners(adds) {
   const o = {};
   for (const x of adds) {
