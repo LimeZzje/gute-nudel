@@ -150,6 +150,8 @@ export function scheduleChores(force) {
     take.forEach(c => { put(c); rp.push(c.id); });
     rest.forEach(c => { slide(c, d); slidCount(c, d); });   // 🐢 G34: found no place today
   }
+  // 💼 his ask 2026-12-07: his 'Arbeit' routine goes (the 🏢 Büro mark replaces it); the merge carries the delete
+  if (D.me() === 'stefan' && S.chores.some(c => c.id === 'muwvgf4m0jmto')) { S.chores = S.chores.filter(c => c.id !== 'muwvgf4m0jmto'); S.items = S.items.filter(i => i.chore !== 'muwvgf4m0jmto'); }
   walksInit();
   if (!scheinOn(d)) added += walkLines(d);   // 🐶 Gassi mehrmals am Tag
   buildDay();   // 🧺 G36: once a day the app adds her small set of to-dos

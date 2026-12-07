@@ -16,6 +16,7 @@ import { seltenCard } from './daheim.js';
 import { render } from './app.js';
 import { officeMine, sprintBtn, sprintPost, sprintReceive } from './sprint.js';
 import { isOfficeMe } from './office.js';
+import * as D from './data.js';
 
 const label = i => { const c = i.chore && S.chores.find(x => x.id === i.chore); return (c ? c.icon + ' ' : '') + i.text; };
 const openTodos = () => S.items.filter(i => !i.chore && (i.where === 'liste' || i.where === 'heute')).length;
@@ -29,7 +30,7 @@ function listWeek() {
 export const fsPost = () => {
   listWeek();
   let week = [];
-  try { week = weekAhead().days.map(d => ({ day: d.day, lines: [...d.routines.map(r => r.icon + ' ' + r.text), ...d.todos.map(x => x.text)].slice(0, C.DAY_LINES) })); } catch (e) {}
+  try { week = weekAhead().days.map(d => ({ day: d.day, lines: [...d.routines.map(r => r.icon + ' ' + r.text), ...d.todos.map(x => x.text)] })); } catch (e) {}
   return { today: { day: today(), schein: scheinOn(), lines: S.items.filter(i => i.where === 'heute').map(label).slice(0, 12) }, week, ...sprintPost() };   // 🏃 G42: open list + sprint decisions
 };
 export function fsReceive(p) {
@@ -63,7 +64,7 @@ function viewDay() {
   h += `<div class="card fs-me"><h3>${esc(S.name || 'Ich')}</h3>`;
   if (scheinOn()) h += `<p class="fs-pause">🟡 Heute ist Pause.</p>`;
   else h += mine.length ? mine.map(i => `<div class="fs-line"><span>${esc(label(i))}</span>${i.chore ? `<button class="mini-btn" data-a="choreskip" data-id="${i.id}" aria-label="Heute nicht" title="Heute nicht">⏭</button>` : `<button class="mini-btn" data-a="later" data-id="${i.id}" aria-label="Heute nicht" title="Heute nicht">${whyFor(i.id) ? '↻' : '↩'}</button>`}</div>`).join('') : `<p class="muted">Noch nichts für heute.</p>`;
-  h += scheinBtn() + `<button class="btn soft wide fs-office${isOfficeMe(t) ? ' on' : ''}" data-a="fsoffice">🏢 ${isOfficeMe(t) ? 'Heute Büro – zurücknehmen' : 'Heute Büro'}</button></div>`;
+  h += scheinBtn() + (D.me() !== 'stefan' ? '' : `<button class="btn soft wide fs-office${isOfficeMe(t) ? ' on' : ''}" data-a="fsoffice">🏢 ${isOfficeMe(t) ? 'Heute Büro – zurücknehmen' : 'Heute Büro'}</button>`) + `</div>`;
   // the partner's, read only
   const p = S.partnerToday;
   h += `<div class="card fs-you"><h3>${esc(pn())}</h3>${!p || p.day !== t ? `<p class="muted">noch nicht da</p>` : p.schein ? `<p class="fs-pause">🟡 Heute ist Pause.</p>` : p.lines.length ? p.lines.map(x => `<div class="fs-line"><span>${esc(x)}</span></div>`).join('') : `<p class="muted">Nichts geplant.</p>`}</div>`;
@@ -81,7 +82,7 @@ function viewWeek() {
   let h = `<div class="card fs-count"><b>📉 Deine Liste: ${n} offen</b>${lw.n > n ? `<span class="muted">Montag waren es noch ${lw.n}.</span>` : ''}
     <span class="muted">${n === 0 ? 'Alles weg. 🎉' : left ? `${left} noch ohne Tag – in der Sprint-Planung verteilen.` : 'Alles hat einen Tag. ✨'}</span></div>`;
   h += sprintBtn();   // 🏃 G42: on demand, quiet once done this week
-  h += `<p class="muted fs-wnote">Bis zu ${C.DAY_LINES} Sachen am Tag, so wie ihr es in der Sprint-Planung verteilt habt. Was liegen bleibt, geht zurück in die Liste.</p>`;
+  h += `<p class="muted fs-wnote">Etwa ${C.DAY_LINES} Sachen am Tag (mehr geht auch), so wie ihr es in der Sprint-Planung verteilt habt. Was liegen bleibt, geht zurück in die Liste.</p>`;
   for (const d of days) {
     const mine = [...d.routines.map(r => r.icon + ' ' + r.text), ...d.todos.map(x => x.text)], theirs = pw.get(d.day);
     h += `<div class="card fs-day"><h3>${esc(dayName(d.day))}</h3>

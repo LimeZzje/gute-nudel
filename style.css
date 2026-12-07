@@ -1578,6 +1578,7 @@ main:has(.spboard.wide) { max-width: none; }
 .sp-dh { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
 .sp-dh span { color: var(--ink2); font-weight: 700; }
 .sp-day.full .sp-dh span { color: var(--accent); }
+.sp-day.over .sp-dh span { color: #c0392b; font-weight: 800; }   /* overbooked: allowed, just shown */
 .sp-rt { font-size: 13px; color: var(--ink2); opacity: .75; margin: 0 0 4px; line-height: 1.35; }
 .sp-liste { background: var(--paper2); border-radius: 16px; padding: 10px; min-height: 200px; }
 .spboard.wide .sp-liste { max-height: 78vh; overflow-y: auto; }

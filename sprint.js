@@ -197,7 +197,6 @@ function move(id, toWho, d) {   // toWho 'me'|'you'|null (= stays with the owner
   if (it.hh) return moveHH(M, it, toWho, d);
   if (it.central) {   // 📥 handing a central one out: it becomes that person's to-do
     if (!toWho) return false;
-    if (d && load(M, toWho, d) >= capOf(M, toWho, d)) { toast(dayLabel(d) + ' ist voll (' + capOf(M, toWho, d) + ').'); return false; }
     const x = { id, text: it.text, where: 'liste', created: it.created || Date.now(), pile: 'woche', pileTs: Date.now(), ...(it.note ? { note: it.note } : {}), ...(it.dod ? { dod: it.dod } : {}) };
     centralGo(id);
     if (toWho === 'me') { S.items.push(x); if (d) setDay(x, d); }
@@ -207,7 +206,6 @@ function move(id, toWho, d) {   // toWho 'me'|'you'|null (= stays with the owner
   const who = toWho || it.who;
   if (who !== it.who && it.own) { toast('🙋 Das kann nur ' + nameOf(it.who) + '.'); return false; }
   if (d && it.heavy && isOff(M, who, d)) { toast('🏢 ' + dayLabel(d) + ' ist ein Büro-Tag – nichts 🥵.'); return false; }
-  if (d && (dayOf(it) !== d || who !== it.who) && load(M, who, d) >= capOf(M, who, d)) { toast(dayLabel(d) + ' ist voll (' + capOf(M, who, d) + ').'); return false; }
   if (it.who === 'me' && who === 'me') { const x = S.items.find(i => i.id === id); setDay(x, d); }
   else if (it.who === 'you' && who === 'you') out({ id, v: 'day', day: d });
   else if (it.who === 'me') { const x = S.items.find(i => i.id === id); out({ id, v: 'give', item: { ...strip(x), sday: d, where: d === today() ? 'heute' : 'liste' } }); S.items = S.items.filter(i => i !== x); }
@@ -231,7 +229,7 @@ function column(M, col) {
   return `<div class="sp-col sp-p" data-col="${col}"><h3>${esc(nameOf(who))}</h3>${days().map(d => {
     const n = load(M, who, d), rts = rtNorm((M.rt[who] || {})[d]), its = eisen(M.all.filter(i => i.who === who && dayOf(i) === d));
     const of = isOff(M, who, d), cp = capOf(M, who, d);
-    return `<div class="sp-day sp-drop${n >= cp ? ' full' : ''}${of ? ' office' : ''}" data-who="${who}" data-day="${d}"><div class="sp-dh"><b>${esc(dayLabel(d))}</b><button class="sp-off${of ? ' on' : ''}" data-a="spoffice" data-who="${who}" data-day="${d}" aria-label="Büro-Tag" title="Büro-Tag">🏢${of ? ' Büro' : ''}</button><span>${n}/${cp}</span></div>
+    return `<div class="sp-day sp-drop${n >= cp ? ' full' : ''}${n > cp ? ' over' : ''}${of ? ' office' : ''}" data-who="${who}" data-day="${d}"><div class="sp-dh"><b>${esc(dayLabel(d))}</b>${abs(who) === 'stefan' ? `<button class="sp-off${of ? ' on' : ''}" data-a="spoffice" data-who="${who}" data-day="${d}" aria-label="Büro-Tag" title="Büro-Tag">🏢${of ? ' Büro' : ''}</button>` : ''}<span>${n}/${cp}</span></div>
       ${(() => { const n = walksOf(M).map(w => [w, walkCount(w, abs(who), d)]).filter(x => x[1] > 0); return n.length ? `<div class="sp-rt">${n.map(([w, k]) => esc(w.t) + ' ×' + k).join(' · ')}</div>` : ''; })()}${rtFix(rts.filter(r => !inStrip(r) && !r.walk))}${rts.filter(r => !r.fix && !inStrip(r) && !r.walk).map(r => rchip(r, d)).join('')}${its.map(i => i.hh ? hchip(i) : chip(i, true)).join('')}</div>`;
   }).join('')}</div>`;
 }
@@ -273,7 +271,6 @@ function moveR(id, toWho, d) {
   if (toWho && toWho !== who) { toast('🔁 Routinen bleiben bei ' + nameOf(who) + '.'); return false; }
   if (!d) { toast('🔁 Eine Routine braucht einen Tag.'); return false; }
   if (d === from) return true;
-  if (load(M, who, d) >= capOf(M, who, d)) { toast(dayLabel(d) + ' ist voll (' + capOf(M, who, d) + ').'); return false; }
   if (row && row.heavy && isOff(M, who, d)) { toast('🏢 ' + dayLabel(d) + ' ist ein Büro-Tag – nichts 🥵.'); return false; }
   if (who === 'me') { const c = S.chores.find(x => x.id === cid); if (!c || !moveRoutine(c, from || today(), d)) return false; }
   else out({ id: cid, v: 'rmove', from: from || null, to: d });
@@ -286,7 +283,7 @@ function rsheet(id) {
     <p class="muted" style="margin:0 0 10px">Nur dieses eine Mal verschieben – der Rhythmus läuft danach weiter.</p>
     <button class="btn soft wide" data-a="sprheavy" data-v="${who}:${esc(cid)}">🥵 Anstrengend: ${r && r.heavy ? 'Ja' : 'Nein'}</button>
     <div class="sp-days">${days().map(d => { const here = d === from, n = load(M, who, d), full = !here && n >= capOf(M, who, d);
-      return `<button class="btn ${here ? '' : 'soft'} sp-dbtn" data-a="spday" data-v="${d}" ${full ? 'disabled' : ''}><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>
+      return `<button class="btn ${here ? '' : 'soft'} sp-dbtn" data-a="spday" data-v="${d}"><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>
     <p style="text-align:center;margin:10px 0 0"><button class="sc-undo" data-a="close">Fertig</button></p></div>`, '', true);
 }
 
@@ -353,22 +350,19 @@ function moveS(id, toWho, d) {   // a strip chip (one day 's:' or the whole week
   const r = rowOf(M, home, cid, p[3]); if (!r) return false;
   const due = r.due || p[3];
   if (r.heavy && isOff(M, to, d)) { toast('🏢 ' + dayLabel(d) + ' ist ein Büro-Tag – nichts 🥵.'); return false; }
-  if (load(M, to, d) - (to === home && d === due ? 1 : 0) >= capOf(M, to, d) && !(to === home && d === due)) { toast(dayLabel(d) + ' ist voll (' + capOf(M, to, d) + ').'); return false; }
   return assign(home, cid, due, to, d, r.t);
 }
 function moveX(id, toWho, d) {   // a routine not due this week, planned anyway
   const [, home, cid, next] = id.split(':'); if (!d) return false;
   const M = model(), to = toWho || home, r = [...(M.rt[home]._x || [])].find(x => x.id === cid); if (!r) return false;
   if (r.heavy && isOff(M, to, d)) { toast('🏢 ' + dayLabel(d) + ' ist ein Büro-Tag – nichts 🥵.'); return false; }
-  if (load(M, to, d) >= capOf(M, to, d)) { toast(dayLabel(d) + ' ist voll (' + capOf(M, to, d) + ').'); return false; }
   return assign(home, cid, next || d, to, d, r.t);
 }
 function weekTo(home, cid, to) {   // a daily household routine: the whole week to one person, each on its own day
   const M = model(), g = stripRows(M).find(x => x.who === home && x.id === cid); if (!g) return false;
   let n = 0;
-  for (const d of g.days) { if (to !== home && load(M, to, d) >= capOf(M, to, d)) continue; const e = { v: 'hh', a: uid(), id: cid, home: abs(home), who: abs(to), due: d, day: d, t: g.t }; applyHH(e); out(e); n++; }
+  for (const d of g.days) { const e = { v: 'hh', a: uid(), id: cid, home: abs(home), who: abs(to), due: d, day: d, t: g.t }; applyHH(e); out(e); n++; }
   commit(true);
-  if (n < g.days.length) toast(`${n} von ${g.days.length} Tagen – die vollen Tage bleiben oben.`);
   return n > 0;
 }
 function moveHH(M, it, toWho, d) {   // a hand-over line on the doer's side, moved again (or back into the strip)
@@ -388,7 +382,7 @@ function hsheet(id, item, xid) {
     <p class="muted" style="margin:0 0 8px">Wer macht es dieses Mal?</p>
     <div class="sp-whos">${whoBtn(julia())}${whoBtn(julia() === 'me' ? 'you' : 'me')}</div>
     ${id.startsWith('w:') ? '' : `<div class="sp-days">${days().map(d => { const n = load(M, who, d), full = n >= capOf(M, who, d) && !(d === due && who === home);
-      return `<button class="btn soft sp-dbtn" data-a="spday" data-v="${d}" ${full ? 'disabled' : ''}><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>`}
+      return `<button class="btn soft sp-dbtn" data-a="spday" data-v="${d}"><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>`}
     ${daily && g && g.days.length > 1 ? `<div class="sp-whos">${['me', 'you'].map(w => `<button class="btn soft wide" data-a="spweek" data-v="${w}">Ganze Woche: ${esc(nameOf(w))}</button>`).join('')}</div>` : ''}
     ${item || (r && r.asg) ? '<button class="btn soft wide" data-a="sphhback">Zurück in den Haushalt</button>' : ''}
     ${item ? '' : `<button class="btn soft wide" data-a="sprheavy" data-v="${home}:${esc(cid)}">🥵 Anstrengend: ${(r && r.heavy) || (g && g.heavy) ? 'Ja' : 'Nein'}</button><button class="btn soft wide" data-a="spown">🙋 Eigene Routine von ${esc(nameOf(home))}</button>`}
@@ -467,7 +461,7 @@ function sheet(id) {
   modal(`<div class="sp-sheet"><p class="sp-who">${it.central ? '📥 Für euch beide – wer übernimmt?' : esc(nameOf(it.who))}</p><p class="psort-t">${esc(it.text)}</p>${cEdit ? `<textarea class="sp-note" data-ch="spnote" rows="3" maxlength="1000" placeholder="Beschreibung (optional) – worum geht es, worauf achten?">${esc(it.note || '')}</textarea>` : it.note ? `<p class="sp-note-ro">${esc(it.note)}</p>` : ''}${dodBox(it, cEdit)}${it.central ? '' : `<p class="sp-flags">${flagTags(it) || '<span class="muted">kein Merkmal</span>'} <button class="sc-undo" data-a="spflags">Merkmale ändern</button></p>`}
     <div class="sp-whos">${whoBtn(julia())}${whoBtn(julia() === 'me' ? 'you' : 'me')}</div>
     <div class="sp-days">${days().map(d => { const here = who === it.who && cur === d, n = load(M, who, d) - (here ? 1 : 0), full = n >= capOf(M, who, d);
-      return `<button class="btn ${here ? '' : 'soft'} sp-dbtn" data-a="spday" data-v="${d}" ${full ? 'disabled' : ''}><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>
+      return `<button class="btn ${here ? '' : 'soft'} sp-dbtn" data-a="spday" data-v="${d}"><b>${esc(dayLabel(d))}</b><small>${n}/${capOf(M, who, d)}</small></button>`; }).join('')}</div>
     <button class="btn soft wide" data-a="spday" data-v="">${it.central ? 'Ohne Tag an ' + esc(nameOf(who)) + ' geben' : 'Zurück in die Liste'}</button>
     <button class="btn soft wide" data-a="sptrash">🗑 Brauchen wir nicht mehr</button>
     <p style="text-align:center;margin:10px 0 0"><button class="sc-undo" data-a="close">Fertig</button></p></div>`, '', true);
