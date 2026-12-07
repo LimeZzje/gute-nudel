@@ -32,6 +32,7 @@ import { dueCard } from './faellig.js';
 import { partnerScheinLine, scheinHome, todayTerms } from './schein.js';
 import { fsTile, viewFs } from './fruehstueck.js';
 import { viewSprint } from './sprint.js';
+import { tapCard } from './taps.js';   // 🔁 Jeden Tag (2026-12-07; also fills A with tap / tapundo)
 import { shopList } from './sync.js';
 import { scheinOn } from './core.js';
 
@@ -257,6 +258,7 @@ export function viewHome() {
     ${heute.slice(0, 3).map(i => { const c = i.chore && S.chores.find(x => x.id === i.chore);
       return `<div class="item home-item" data-id="${i.id}"><button class="chk" data-a="tick" data-id="${i.id}" aria-label="Erledigt"></button><div class="txt"><span>${c ? c.icon + ' ' : ''}${esc(i.text)}</span></div></div>`; }).join('')}
     ${heute.length > 3 ? `<button class="more-link" data-a="go" data-tab="heute">+ ${heute.length - 3} weitere ›</button>` : ''}</div>`;
+  h += tapCard();
   h += essenCard();
   // next appointments (today + tomorrow), the car included
   const now = Car.localISO(new Date()), tm = addDays(t, 1);

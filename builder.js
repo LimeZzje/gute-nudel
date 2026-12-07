@@ -103,7 +103,7 @@ export function weekAhead(n = 6, from = 1) {
   const t = today(), end = addDays(t, n), plan = planAhead(end), out = [];
   const mine = S.items.filter(i => !i.chore && (i.where === 'liste' || i.where === 'heute'));
   for (let k = addDays(t, from); k <= end; k = addDays(k, 1)) {
-    const routines = (plan[k] || []).filter(x => x.c).map(x => ({ icon: x.c.icon, text: x.c.name, chore: true }));
+    const routines = (plan[k] || []).filter(x => x.c && !x.daily).map(x => ({ icon: x.c.icon, text: x.c.name, chore: true }));
     const todos = eisen(mine.filter(i => k === t ? i.where === 'heute' : i.sday === k)).map(i => ({ text: i.text, id: i.id }));
     out.push({ day: k, routines, todos });
   }

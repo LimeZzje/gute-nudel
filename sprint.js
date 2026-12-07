@@ -185,7 +185,7 @@ function model() {
   const off = { me: new Set(officeDays()), you: yoff };
   return { all, rt, off, liste: eisen(all.filter(i => !dayOf(i)).sort((a, b) => (a.created || 0) - (b.created || 0))) };
 }
-const load = (M, who, d) => rtNorm((M.rt[who] || {})[d]).filter(r => !r.walk).length + M.all.filter(i => i.who === who && dayOf(i) === d).length + walksOf(M).reduce((a, w) => a + walkCount(w, abs(who), d), 0);
+const load = (M, who, d) => rtNorm((M.rt[who] || {})[d]).filter(r => !r.walk && !r.daily).length + M.all.filter(i => i.who === who && dayOf(i) === d).length;   // 🔁 daily ones = Home tap buttons (2026-12-07)
 const dayLabel = d => d === today() ? 'Heute' : parse(d).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
 
 // ---------- moving (one place for drag, phone sheet and trash) ----------
@@ -227,10 +227,10 @@ const chip = (i, small) => `<div class="sp-item${i.own ? ' own' : ''}${small ? '
 function column(M, col) {
   const who = sideOf(col);
   return `<div class="sp-col sp-p" data-col="${col}"><h3>${esc(nameOf(who))}</h3>${days().map(d => {
-    const n = load(M, who, d), rts = rtNorm((M.rt[who] || {})[d]), its = eisen(M.all.filter(i => i.who === who && dayOf(i) === d));
+    const n = load(M, who, d), rts = rtNorm((M.rt[who] || {})[d]).filter(r => !r.daily), its = eisen(M.all.filter(i => i.who === who && dayOf(i) === d));
     const of = isOff(M, who, d), cp = capOf(M, who, d);
     return `<div class="sp-day sp-drop${n >= cp ? ' full' : ''}${n > cp ? ' over' : ''}${of ? ' office' : ''}" data-who="${who}" data-day="${d}"><div class="sp-dh"><b>${esc(dayLabel(d))}</b>${abs(who) === 'stefan' ? `<button class="sp-off${of ? ' on' : ''}" data-a="spoffice" data-who="${who}" data-day="${d}" aria-label="Büro-Tag" title="Büro-Tag">🏢${of ? ' Büro' : ''}</button>` : ''}<span>${n}/${cp}</span></div>
-      ${(() => { const n = walksOf(M).map(w => [w, walkCount(w, abs(who), d)]).filter(x => x[1] > 0); return n.length ? `<div class="sp-rt">${n.map(([w, k]) => esc(w.t) + ' ×' + k).join(' · ')}</div>` : ''; })()}${rtFix(rts.filter(r => !inStrip(r) && !r.walk))}${rts.filter(r => !r.fix && !inStrip(r) && !r.walk).map(r => rchip(r, d)).join('')}${its.map(i => i.hh ? hchip(i) : chip(i, true)).join('')}</div>`;
+      ${rtFix(rts.filter(r => !inStrip(r) && !r.walk))}${rts.filter(r => !r.fix && !inStrip(r) && !r.walk).map(r => rchip(r, d)).join('')}${its.map(i => i.hh ? hchip(i) : chip(i, true)).join('')}</div>`;
   }).join('')}</div>`;
 }
 function middle(M, withTrash = true) {
@@ -294,7 +294,7 @@ function rsheet(id) {
 // Home phone: c.hh = [{k, due, who, day}] (who = 'stand'|'stefan'). Doer phone: a to-do 'hh-<k>' with it.hh = {k, cid, home, due}.
 const abs = r => r === 'me' ? D.me() : D.partner();
 const rel = a => a === D.me() ? 'me' : 'you';
-const inStrip = r => !!r.hh && !r.asg && !r.done && !!r.id && !r.walk;   // 🐶 walks have their own counter
+const inStrip = r => !!r.hh && !r.asg && !r.done && !!r.id && !r.walk && !r.daily;   // 🐶 walks have their own counter
 function stripRows(M) {
   const g = new Map();
   for (const who of ['me', 'you']) for (const d of days()) for (const r of rtNorm((M.rt[who] || {})[d])) if (inStrip(r)) {
@@ -312,7 +312,7 @@ function stripView(M) {
   return `<div class="sp-strip sp-drop" data-zone="strip"><h3>🏠 Haushalt diese Woche</h3>
     ${daily.length ? `<div class="sp-hrow"><span class="sp-hname">Jeden Tag:</span>${daily.map(g => `<div class="sp-item small sp-week" data-a="spitem" data-id="w:${g.who}:${esc(g.id)}"><span class="sp-t">${esc(g.t)}</span><span class="sp-m">ganze Woche</span></div>`).join('')}</div>` : ''}
     ${rows.length ? `<div class="sp-hweek">${days().map(d => { const here = rows.filter(g => g.days.includes(d)).sort((a, b) => a.daily - b.daily);
-      return `<div class="sp-hday"><div class="sp-dh"><b>${esc(dayLabel(d))}</b><span>${here.length}</span></div>${walksOf(M).map(w => wchip(w, d)).join('')}${here.map(g => occ(g, d)).join('') || (walksOf(M).length ? '' : '<p class="muted" style="margin:0">–</p>')}</div>`; }).join('')}</div>`
+      return `<div class="sp-hday"><div class="sp-dh"><b>${esc(dayLabel(d))}</b><span>${here.length}</span></div>${here.map(g => occ(g, d)).join('') || '<p class="muted" style="margin:0">–</p>'}</div>`; }).join('')}</div>`
     : '<p class="muted">Alles verteilt. ✨</p>'}
     ${(() => { const xs = [...(M.rt.me._x || []).map(r => ({ ...r, who: 'me' })), ...(M.rt.you._x || []).map(r => ({ ...r, who: 'you' }))].filter(r => !(M.hidX || new Set()).has(r.who + ':' + r.id));
       return xs.length ? `<div class="sp-hrow sp-xrow"><span class="sp-hname">Weitere Routinen:</span>${xs.map(r => `<div class="sp-item small sp-occ" data-a="spitem" data-id="x:${r.who}:${esc(r.id)}:${esc(r.next || '')}"><span class="sp-t">${esc(r.t)}</span><span class="sp-m"><span class="sp-o">${esc(nameOf(r.who).slice(0, 1))}</span></span></div>`).join('')}</div>` : ''; })()}</div>`;

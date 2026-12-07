@@ -141,7 +141,8 @@ export function scheduleChores(force) {
   if (scheinOn(d)) return 0;   // 🟡 G32 Gelber Schein: nothing lands today
   const put = c => { S.items.push({ id: choreItemId(c.id, d), text: c.name, where: 'heute', created: Date.now(), chore: c.id }); added++; };
   const free = c => choreDue(c, d) && !onPage(c) && !doneToday(c);
-  if (!T.closed) S.chores.filter(c => isDaily(c) && free(c)).forEach(put);   // "Für heute Schluss" = nothing new today
+  // 🔁 his ask 2026-12-07: every-day routines are tap buttons on Home (taps.js), never Heute lines; old lines go
+  S.items = S.items.filter(i => !(i.chore && i.where === 'heute' && isDaily(S.chores.find(c => c.id === i.chore) || {})) && !i.gm);
   if (rp) {
     S.chores.filter(c => c.id === force && !isDaily(c) && free(c)).forEach(c => { put(c); if (!rp.includes(c.id)) rp.push(c.id); });
     const cand = S.chores.filter(c => !isDaily(c) && free(c) && !rp.includes(c.id));
@@ -153,7 +154,6 @@ export function scheduleChores(force) {
   // 💼 his ask 2026-12-07: his 'Arbeit' routine goes (the 🏢 Büro mark replaces it); the merge carries the delete
   if (D.me() === 'stefan' && S.chores.some(c => c.id === 'muwvgf4m0jmto')) { S.chores = S.chores.filter(c => c.id !== 'muwvgf4m0jmto'); S.items = S.items.filter(i => i.chore !== 'muwvgf4m0jmto'); }
   walksInit();
-  if (!scheinOn(d)) added += walkLines(d);   // 🐶 Gassi mehrmals am Tag
   buildDay();   // 🧺 G36: once a day the app adds her small set of to-dos
   return added;
 }

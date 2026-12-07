@@ -1755,3 +1755,12 @@ button.dg-trow { width: 100%; border: 0; background: none; font: inherit; color:
 .bl-own { display: grid; gap: 6px; }
 .bl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
 .bl-row .btn { padding: 4px 12px; min-height: 0; }
+/* 🔁 Jeden Tag (2026-12-07): every-day routines as tap buttons on Home, +1 ⭐ per tap */
+.taps h3 { margin: 0 0 8px; font-size: 15px; }
+.tp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp { position: relative; flex: 1 1 120px; }
+.tp-b { width: 100%; min-height: 64px; border: 2px dashed var(--line, #ddd); border-radius: 14px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 6px; font: inherit; color: inherit; }
+.tp-b.on { border-style: solid; border-color: var(--accent); }
+.tp-ic { font-size: 22px; line-height: 1; } .tp-t { font-weight: 700; font-size: 14px; } .tp-b small { color: var(--ink2); font-size: 12px; }
+.tp-b.on small { color: var(--accent); font-weight: 800; }
+.tp-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 99px; border: 0; background: var(--accent2); font-weight: 800; }
