@@ -67,7 +67,7 @@ const NOT = new Set(['milchrei', 'erdnussbutter', 'kakaobutter', 'kraeuterbutter
 // "Sandwich-Toast" → [toast]. Capitalised words are nouns; a name typed all lowercase keeps all its words.
 export function nouns(t) {
   let s = String(t || '').replace(/\([^)]*\)/g, ' ').replace(BRANDS, ' ').replace(/\d+([.,]\d+)?\s*%?/g, ' ');
-  const raw = s.split(/[\s\-–/,+]+/).filter(w => w && /[a-zäöüß]/i.test(w) && !FILLER.has(w.toLowerCase()));
+  const raw = s.split(/[\s\-–/,+]+/).filter(w => w && w.length > 1 && /[a-zäöüß]/i.test(w) && !FILLER.has(w.toLowerCase()));   // (1 letter: the H of H-Milch is no noun, 2026-12-10)
   let ws = raw.some(w => /^[A-ZÄÖÜ]/.test(w)) ? raw.filter(w => /^[A-ZÄÖÜ]/.test(w)) : raw;
   // a capitalised adjective in front ("Rote Zwiebel", "Tiefgefrorene Himbeeren", "Gemischtes Hackfleisch") isn't the thing
   if (ws.length > 1 && /(e|er|es|en|em)$/.test(ws[0]) && /^[A-ZÄÖÜ]/.test(ws[0]) && !/[A-ZÄÖÜ]/.test(ws[0].slice(1)) && /^(rot|grün|gelb|weiß|schwarz|frisch|tiefgefror|tiefgekühlt|gemischt|gekocht|geräuchert|getrocknet|gehackt|passiert|festkochend|mehligkochend|klein|groß|jung|alt|mild|scharf|süß|sauer|fein|grob|zart|kernig|wiener|griechisch|italienisch)/i.test(ws[0])) ws = ws.slice(1);

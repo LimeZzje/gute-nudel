@@ -139,6 +139,13 @@ export const itemQty = x => x.qty !== undefined ? x.qty : splitAmount(x.text).qt
 // 🏷️ his ask 2026-12-10: + vorrat.names = {raw name key: clean name}, a table, so each product is named once and every later
 // delivery/receipt shows the clean name at once (ren per entry still wins). Key = nkey() in tools/rezepte.py
 export const nkey = t => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+// 🏷️ his ask 2026-12-10: ONE table for the shop AND the cookbook. names = {nkey(any word: Picnic, receipt, list, recipe
+// ingredient): table name}; zf ("zählt für") = {nkey(table name): [table words it also counts for]} (Penne → Nudeln).
+// tname() = the table name of any word (recipes show and match by it), zfOf() = what a Vorrat thing also counts for.
+let tnFor = null, tnCache = new Map();
+export const tname = t => { const nm = (S.claudeVorrat || {}).names || {}; if (tnFor !== nm) { tnFor = nm; tnCache = new Map(); }
+  let v = tnCache.get(t); if (v === undefined) { v = nm[nkey(t)] || t; tnCache.set(t, v); } return v; };
+export const zfOf = t => ((S.claudeVorrat || {}).zf || {})[nkey(t)] || [];
 export const vorratAdds = () => { const cv = S.claudeVorrat || {}, ren = cv.ren || {}, names = cv.names || {};
   return [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || []), ...(cv.add || [])].filter(Boolean)   // + 🧾 Claude's receipt adds (G23)
     .map(x => { const n = ren[x.id] || names[nkey(x.text)]; return n && n !== x.text ? { ...x, text: n, raw: x.text } : x; }); };

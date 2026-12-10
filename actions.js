@@ -307,7 +307,7 @@ Object.assign(A, {
   shopdone() {
     closeModal();
     const got = shopList(shopMine()).filter(x => x.done); if (!got.length) return;
-    S.vorratAdd = (S.vorratAdd || []).concat(got.map(x => ({ id: uid(), text: itemName(x), qty: itemQty(x) || null, ...(x.q && !itemQty(x) ? { q: x.q } : {}), ...(x.from ? { from: x.from } : {}), ts: Date.now(), by: D.me() })));   // from: the recipe it was bought for (🔒 reserve.mjs, 2026-11-29)
+    S.vorratAdd = (S.vorratAdd || []).concat(got.map(x => ({ id: uid(), text: itemName(x), qty: itemQty(x) || null, ...(x.q && !itemQty(x) ? { q: x.q } : {}), ...(x.from ? { from: x.from } : {}), src: x.from ? 'rezept' : x.src || 'liste', ts: Date.now(), by: D.me() })));   // from: the recipe it was bought for (🔒 reserve.mjs, 2026-11-29)   // src (user 2026-12-10): where the name comes from, Claude only names 'liste' (her own words)
     const gone = new Set(got.map(x => x.id)); S.shop = S.shop.filter(x => !gone.has(x.id)); commit(true); confetti(50);
     toast('🧊 ' + got.length + (got.length === 1 ? ' Sache' : ' Sachen') + ' im Vorrat');
   },
@@ -328,6 +328,7 @@ Object.assign(A, {
     if (onList(g.name)) { toast('🛒 ' + g.name + ' steht schon auf der Liste'); return; }
     const had = new Set(S.shop.map(x => x.id)); addToShop(g.name, null, '', null);
     const added = new Set(S.shop.filter(x => !had.has(x.id)).map(x => x.id));
+    S.shop.forEach(x => { if (added.has(x.id)) x.src = 'vorrat'; });   // the Vorrat's own (clean) name, Claude needn't look at it
     commit();
     undoToast(`🛒 ${g.name} steht auf der Liste`, () => { S.shop = S.shop.filter(x => !added.has(x.id)); commit(); });
   },

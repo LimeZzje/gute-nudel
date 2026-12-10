@@ -10,7 +10,7 @@ import * as PL from './plaetzchen.js';
 import * as Bk from './book.js';
 import { closeModal, esc, key, modal, shortDate, tags, today, uid } from './core.js';
 import { A, S, ui } from './state.js';
-import { fmtQty, groupQty, itemName, itemQty, mineOn, parseQty, qtyOk, vorrat, vorratGroups } from './sync.js';
+import { fmtQty, groupQty, itemName, itemQty, mineOn, parseQty, qtyOk, tname, vorrat, vorratGroups, zfOf } from './sync.js';
 import { daysBetween } from './chores.js';
 import { dayIndex, inQ } from './daheim.js';
 import { pic, picWaitBtn } from './einkauf.js';
@@ -41,10 +41,13 @@ export function vrSeenAdd(ids, quiet) {
   const had = new Set(S.vrSeen || []), add = ids.filter(id => !had.has(id)); if (!add.length && S.vrSeen) return;
   S.vrSeen = [...had, ...add].slice(-400); S.updatedAt = Date.now(); D.saveLocal(S); D.scheduleBackup(S); if (!quiet) render();
 }
-export const fixRec = r => ({ tags: [], ing: [], steps: [], icon: '🍽️', min: 0, cat: 'haupt', ...r });
+// 🏷️ 2026-12-10 (user: "rewrite old recipes"): every recipe's ingredient words show as the name table's words (tname), so
+// the cookbook, the Vorrat and the shopping list speak one language; the stored recipes stay as they are
+const tRec = r => Array.isArray(r.ing) && r.ing.length ? { ...r, ing: r.ing.map(i => Array.isArray(i) && typeof i[1] === 'string' ? [i[0], tname(i[1]), ...i.slice(2)] : i) } : r;
+export const fixRec = r => tRec({ tags: [], ing: [], steps: [], icon: '🍽️', min: 0, cat: 'haupt', ...r });
 export function allRecipes() {
   const mine = (S.myRecipes || []).filter(r => !r.del), ids = new Set(mine.map(r => r.id)), hidden = new Set([...(S.hiddenRecipes || []), ...nopes()]), free = r => !ids.has(r.id) && !hidden.has(r.id);
-  return K.RECIPES.filter(free).concat(bookRecipes().filter(free).map(r => fixRec({ ...r, book: true })), mine.filter(r => !hidden.has(r.id)).map(r => fixRec({ ...r, own: true })),
+  return K.RECIPES.filter(free).map(tRec).concat(bookRecipes().filter(free).map(r => fixRec({ ...r, book: true })), mine.filter(r => !hidden.has(r.id)).map(r => fixRec({ ...r, own: true })),
     vorratRecipes().filter(r => free(r) && !r.dupOf).map(r => fixRec({ ...r, vr: true })), archRecipes().filter(r => free(r) && !r.dupOf).map(r => fixRec({ ...r, vr: true, arch: true })),
     snBook() ? SN.RECIPES.filter(free).map(r => fixRec({ ...r })) : [], plBook() ? PL.RECIPES.filter(free).map(r => fixRec({ ...r })) : []);
 }
@@ -126,7 +129,7 @@ function plateHtml(r, sides) {
 }
 const tasteOf = r => { const c = S.cook[r.id]; return c && c.taste ? K.TASTE.find(t => t[2] === c.taste)[0] : ''; };
 // recipe ingredient ↔ Vorrat name (Tomate ↔ Kirschtomaten, 1 Ei ↔ Eier, Gurke ↔ Salatgurke; Sh.sameThing has the rules)
-export const vMatch = (ing, have) => Sh.sameThing(ing, have);   // 2026-10-30: by the thing's noun (shop.js), Milch no longer finds Milchreis
+export const vMatch = (ing, have) => Sh.sameThing(ing, have) || zfOf(have).some(w => Sh.sameThing(ing, w));   // 2026-10-30: by the thing's noun (shop.js), Milch no longer finds Milchreis   // + 2026-12-10 the table's "zählt für" (Hähnchenbrustfilet → Hähnchen, Penne → Nudeln)
 export function haveFor(r, V) { // → {need, missing[]} over the real ingredients (staples skipped); too little of something = missing
   V = vorratGroups(V);   // two packs of the same thing count together
   const need = (r.ing || []).filter(([, t]) => t && !isPantry(t));

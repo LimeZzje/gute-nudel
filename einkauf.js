@@ -195,10 +195,10 @@ function picArrived(d, items, force) {
   const add = items.map(a => {
     const sh = S.shop.find(x => !x.done && !gone.has(x.id) && x.pic && x.pic.id === a.id) || S.shop.find(x => !x.done && !gone.has(x.id) && byId.get(a.id) === Sh.norm(itemName(x)));
     if (sh) gone.add(sh.id);
-    const k = byId.get(a.id), name = sh ? itemName(sh) : k ? k[0].toUpperCase() + k.slice(1) : a.name, known = hit(a.name) || hit(name);
+    const k = byId.get(a.id), name = sh ? itemName(sh) : k ? k[0].toUpperCase() + k.slice(1) : a.name, known = hit(a.name) || hit(name) || (sh && (sh.from || sh.src === 'vorrat') ? name : '');   // a recipe's / the Vorrat's name is already right (user 2026-12-10)
     if (!known) unk++;
     a.alt = name !== a.name ? name : undefined;   // her word for it also counts as known (rezepte.py shows it to Claude)
-    return { id: uid(), text: known || name, qty: picQty(a), ...(sh && sh.from ? { from: sh.from } : {}), ts: Date.now(), by: D.me(), pic: d.id, pb };   // from = 🔒 bought for that recipe   // pb: this batch (G28: two of his devices)
+    return { id: uid(), text: known || name, qty: picQty(a), ...(sh && sh.from ? { from: sh.from } : {}), ts: Date.now(), by: D.me(), pic: d.id, pb, src: sh && sh.from ? 'rezept' : sh && sh.src === 'vorrat' ? 'vorrat' : 'picnic' };   // from = 🔒 bought for that recipe   // pb: this batch (G28: two of his devices)
   });
   if (unk && !force) {
     const old = (S.picWait || []).find(w => w.id === d.id), w = { id: d.id, at: d.at || null, ts: old ? old.ts : Date.now(), items: items.map(({ id, name, unit, n, alt }) => ({ id, name, unit, n, ...(alt ? { alt } : {}) })) };
