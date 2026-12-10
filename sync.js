@@ -9,7 +9,7 @@ import * as Car from './car.js';
 import * as G from './geburtstag.js';
 import { closeModal, commit, confetti, esc, modal, scheinOn, toast, today, uid } from './core.js';
 import { A, S, ui } from './state.js';
-import { picCheer, picLS } from './einkauf.js';
+import { picCheer, picLS, picRetry } from './einkauf.js';
 import { isPantry, vMatch } from './kochbuch.js';
 import { retryDish, retryInbox, syncBook } from './recipes.js';
 import { syncInbox } from './inbox.js';
@@ -92,6 +92,7 @@ export function postObj() { // what the partner reads: my handed-over tasks and 
     ent: S.entMine || {},   // 🧭 Entdecker: what I swiped onto "Das kochen wir"
     kn: S.knMine || {},   // 💡 KNIFFlicheNudel: my verdicts + setup ticks
     ...(picLS.tok && !mineOn() ? { pic: S.picNext || null } : {}),   // 🙋 his own account's slot stays on his devices
+    picWait: S.picWait || [],   // 📦 2026-12-10: deliveries waiting for Claude's names (tools/rezepte.py reads them)
     wb: S.wb || null,   // 💶 G27: the team's Wochenbudget (the newer u wins)
     prices: S.prices || {},   // 💶 the price book from Picnic searches (per thing the newer entry wins)
     plan: S.plan || null,   // 🗓️ the Wochenplan, the newer `u` wins on both phones   // the Picnic slot, only from a phone that's logged in to Picnic
@@ -137,7 +138,7 @@ export const itemQty = x => x.qty !== undefined ? x.qty : splitAmount(x.text).qt
 // post/claude.json vorrat.ren = {addId: name} (tools/rezepte.py namen); the raw name stays in x.raw
 // 🏷️ his ask 2026-12-10: + vorrat.names = {raw name key: clean name}, a table, so each product is named once and every later
 // delivery/receipt shows the clean name at once (ren per entry still wins). Key = nkey() in tools/rezepte.py
-const nkey = t => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+export const nkey = t => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
 export const vorratAdds = () => { const cv = S.claudeVorrat || {}, ren = cv.ren || {}, names = cv.names || {};
   return [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || []), ...(cv.add || [])].filter(Boolean)   // + 🧾 Claude's receipt adds (G23)
     .map(x => { const n = ren[x.id] || names[nkey(x.text)]; return n && n !== x.text ? { ...x, text: n, raw: x.text } : x; }); };
@@ -250,6 +251,7 @@ export async function syncPost() {
     const thx = (p.thanks || []).filter(t => t && t.id && !(S.thanksSeen || []).includes(t.id));
     if (thx.length) { S.thanksSeen = [...(S.thanksSeen || []), ...thx.map(t => t.id)].slice(-200); changed = true; }
     if ('pic' in p && JSON.stringify(p.pic) !== JSON.stringify(S.partnerPic || null)) { S.partnerPic = p.pic; changed = true; }
+    if (JSON.stringify(p.picWait || []) !== JSON.stringify(S.partnerPicWait || [])) { S.partnerPicWait = p.picWait || []; changed = true; }
     if (p.stats && JSON.stringify(p.stats) !== JSON.stringify(S.partnerStats)) { S.partnerStats = p.stats; changed = true; }
     if ('schein' in p && (p.schein || null) !== (S.partnerSchein || null)) { S.partnerSchein = p.schein || null; changed = true; }
     if (bzReceive(p)) changed = true;
@@ -257,6 +259,7 @@ export async function syncPost() {
     if (p.vorrat && JSON.stringify(p.vorrat) !== JSON.stringify(S.partnerVorrat)) { S.partnerVorrat = p.vorrat; changed = true; if (picCheer()) changed = true; }
     if (shopMerge(p.shop)) changed = true;
     try { const c = await D.readClaudePost(); if (c && c.vorrat && JSON.stringify(c.vorrat) !== JSON.stringify(S.claudeVorrat)) { S.claudeVorrat = c.vorrat; changed = true; } } catch (e) {}   // 🧾 G23
+    if (picRetry()) changed = true;   // 📦 Claude named the new products → the waiting delivery goes in now
     if (p.plan && (p.plan.u || 0) > ((S.plan || {}).u || 0)) { S.plan = p.plan; changed = true; }
     if (p.wb && (p.wb.u || 0) > ((S.wb || {}).u || 0)) { S.wb = p.wb; changed = true; }
     if (p.prices) { const m = priceMerge(S.prices, p.prices); if (JSON.stringify(m) !== JSON.stringify(S.prices || {})) { S.prices = m; changed = true; } }

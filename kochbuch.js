@@ -13,7 +13,7 @@ import { A, S, ui } from './state.js';
 import { fmtQty, groupQty, itemName, itemQty, mineOn, parseQty, qtyOk, vorrat, vorratGroups } from './sync.js';
 import { daysBetween } from './chores.js';
 import { dayIndex, inQ } from './daheim.js';
-import { pic } from './einkauf.js';
+import { pic, picWaitBtn } from './einkauf.js';
 import { dishPicsOf, loadDishPics, loadRecPhotos } from './recipes.js';
 import { nopes } from './home.js';
 import { planBanner, planCard, planDayName, planLive, planPickSlot } from './wochenplan.js';
@@ -303,7 +303,7 @@ export const placeOf = x => { const k = Sh.norm(x.name); if ((S.vorratPlace || {
 export function viewDaheim() {
   const V = vorratGroups();
   const use = ui.vuse; // 🍳 "Ich hab gebraucht…": tick what she used for cooking off-book (no stars)
-  let h = `<form class="add" data-f="vorratadd"><input name="t" placeholder="Hab ich daheim… z.B. 500 g Nudeln" autocomplete="off" enterkeyhint="done"><button class="btn blue" aria-label="Zum Vorrat">+</button></form>`;
+  let h = picWaitBtn('btn soft wide') + `<form class="add" data-f="vorratadd"><input name="t" placeholder="Hab ich daheim… z.B. 500 g Nudeln" autocomplete="off" enterkeyhint="done"><button class="btn blue" aria-label="Zum Vorrat">+</button></form>`;
   if (!V.length) return h + `<div class="card"><p style="margin:0">Noch nichts eingetragen.</p><p class="muted">Nach dem Einkaufen in der Einkaufsliste „✅ Alles eingekauft!“ drücken – dann ist alles hier. Oder oben eintragen, was eh da ist.</p><div class="row" style="justify-content:flex-start">${bonBtn()}</div><p class="muted" style="margin-bottom:0">Spontan eingekauft? Fotografier den Kassenzettel – Claude trägt alles ein.</p></div>` + bonHint();
   for (const [k, ic, l] of PLACES) {
     const xs = V.filter(x => placeOf(x) === k).sort((a, b) => a.name.localeCompare(b.name, 'de'));

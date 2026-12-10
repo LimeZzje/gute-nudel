@@ -13,7 +13,7 @@ import { emblem } from './rank.js';
 import { giftCards, incomingCard } from './heute.js';
 import { dayIndex } from './daheim.js';
 import { relaxHomeCard } from './relax.js';
-import { picNow } from './einkauf.js';
+import { picNow, picWaitBtn } from './einkauf.js';
 import { fixRec, flavor, isBake, isCodex, isHerb, kidStars, loveTag, pregLater, recipeById, seasonTag, vorratRecipes, vrNew, vrSeenAdd } from './kochbuch.js';
 import { carAll, carDay, carDayLabel, carTime, forMe, isCar, shared } from './termine.js';
 import { PLAN_N, planNow, viewPlan, viewSwipe } from './wochenplan.js';
@@ -281,7 +281,7 @@ function essenCard() {
     : `<button class="es-row" data-a="go" data-tab="ruhe" data-q="kochbuch"><span>Was koche ich heute?</span><span class="hc-go">›</span></button>`;
   const when = pic && new Date(pic.start);
   const subs = `<button class="es-sub" data-a="go" data-tab="ruhe" data-q="einkauf">🛒 ${open ? open + ' auf der Liste' : 'Einkaufsliste'}</button>`
-    + (when ? `<button class="es-sub" data-a="picdeliv">🚚 Picnic ${esc(when.toLocaleDateString('de-DE', { weekday: 'short' }))} ${when.getHours()} Uhr</button>` : '');
+    + picWaitBtn('es-sub') + (when ? `<button class="es-sub" data-a="picdeliv">🚚 Picnic ${esc(when.toLocaleDateString('de-DE', { weekday: 'short' }))} ${when.getHours()} Uhr</button>` : '');
   const remind = (S.dishes || []).filter(x => recipeById(x.id)).length === 1 ? `<button class="es-sub es-remind" data-a="go" data-tab="ruhe" data-q="einkauf">🛒 Zeit für einen neuen Einkauf ›</button>` : '';
   return `<div class="card essen"><div class="es-k">🍽️ Essen</div>${dish}<div class="es-subs">${subs}</div>${remind}</div>`;
 }

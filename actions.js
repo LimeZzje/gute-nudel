@@ -20,7 +20,7 @@ import { hydratePhotos } from './schaetze.js';
 import { plantGrams, plantNorm, plantRipe } from './plant.js';
 import { story, weekLogModal, weekStats } from './woche.js';
 import { applyRestore, exportFile, saveCfgAndTest, settings } from './settings.js';
-import { PIC_MAX, cookModal, phoneTimer, pic, picDelivModal, picFail, picLS, picModal, picN, picSearchAll, picSend, picSum, picWorry, picnicAppLink, shopAgain, shopModal, shopOrder } from './einkauf.js';
+import { PIC_MAX, cookModal, phoneTimer, pic, picDelivModal, picFail, picLS, picRetry, picWaitModal, picModal, picN, picSearchAll, picSend, picSum, picWorry, picnicAppLink, shopAgain, shopModal, shopOrder } from './einkauf.js';
 import { KTABS, askList, withList, PLACES, addToShop, onList,cookSteps, endCookMode, ingKey, ingWanted, kpage, ksec, placeOf, recipeById, sidesOf, vorratRecipes, vrSeenAdd } from './kochbuch.js';
 import { allDishPics, backToList, loadDishPics } from './recipes.js';
 import { NEWS, ZETTEL, deck, newsAll, newsRead, swipeSet } from './home.js';
@@ -478,6 +478,8 @@ Object.assign(A, {
     } catch (e) { picFail(e); }
   },
   picdeliv() { picDelivModal(); },
+  picwait() { picWaitModal(); },
+  picself() { closeModal(); if (picRetry(true)) commit(true); },   // 📦 fallback: the waiting delivery in now, Picnic's raw names
   picskip(el) { const i = +el.dataset.v, r = ui.pic.rows[i]; if (r.extra) { ui.pic.rows.splice(i, 1); ui.picOpen = null; } else r.skip = !r.skip; picModal(); },
   picn(el) { const r = ui.pic.rows[+el.dataset.v]; r.n = Math.max(1, Math.min(PIC_MAX, (r.n || 1) + +el.dataset.d)); r.nSet = true; picModal(); },
   picsort(el) {   // a second kind of the same thing (two sorts of apples): an own row now, an own list entry once it's in the cart

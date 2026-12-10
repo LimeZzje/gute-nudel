@@ -2,9 +2,9 @@
 import * as C from './content.js';
 import * as Sh from './shop.js';
 import * as D from './data.js';
-import { $, commit, confetti, esc, modal, toast, uid } from './core.js';
+import { $, closeModal, commit, confetti, esc, modal, toast, uid } from './core.js';
 import { S, ui } from './state.js';
-import { fmtQty, groupQty, itemName, itemQty, mineOn, parseQty, picKey, picOwners, pn, shopList, shopMine, vorratAdds, vorratGroups } from './sync.js';
+import { fmtQty, groupQty, itemName, itemQty, mineOn, nkey, parseQty, picKey, picOwners, pn, shopList, shopMine, vorratAdds, vorratGroups } from './sync.js';
 import { inQ } from './daheim.js';
 import { hnUnwrapped } from './events.js';
 import { render } from './app.js';
@@ -162,10 +162,10 @@ export async function picDeliveries(force) {
     if (JSON.stringify(nx) !== JSON.stringify(S.picNext || null)) { S.picNext = nx; changed = true; }
     for (const d of list) {
       if (d.status !== 'COMPLETED' || picLS.done.includes(d.id) || !(Date.parse(d.at) > since)) continue;
-      const had = [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || [])].some(x => x && x.pic === d.id);
-      if (!had) { const full = await pic('/delivery?id=' + encodeURIComponent(d.id)); picArrived(d, full.items || []); changed = true; }
+      if (!picHad(d.id) && !(S.picWait || []).some(w => w.id === d.id)) { const full = await pic('/delivery?id=' + encodeURIComponent(d.id)); picArrived(d, full.items || []); changed = true; }
       picLS.done = [...picLS.done, d.id];
     }
+    if (picRetry()) changed = true;
     if (changed) commit(true);
   } catch (e) { if (e.auth) render(); }   // quietly: a busy Picnic is no reason to bother her
 }
@@ -173,14 +173,41 @@ export const picQty = a => {
   const m = String(a.unit || '').match(/^(\d+)\s*x\s*(.+)$/i), q = parseQty(m ? m[2] : a.unit);
   return q ? { ...q, n: q.n * (m ? +m[1] : 1) * (a.n || 1) } : (a.n > 1 ? { n: a.n, unit: 'stk' } : null);
 };
-function picArrived(d, items) {
-  const byId = new Map(Object.entries(picLS.map).map(([k, v]) => [v.id, k])), at = Date.parse(d.at) || Date.now(), gone = new Set(), pb = uid();
+// 📦 his ask 2026-12-10: a delivery goes into the Vorrat by itself only when Claude's name table (post/claude.json
+// vorrat.names) knows EVERY product (Picnic's name, or the list/remembered name). Anything new → the whole delivery waits in
+// S.picWait (in the post, so tools/rezepte.py sees it); the next Claude session names the new ones, then picRetry() moves it in.
+// "Jetzt selbst eintragen" (force) = the old way, raw Picnic names (wrong names frustrated Julia, so it's only the fallback).
+const picHad = id => [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || [])].some(x => x && x.pic === id);
+const picKnown = () => { const nm = (S.claudeVorrat || {}).names || {}; return t => t && nm[nkey(t)] ? t : ''; };
+export const picUnknown = w => { const hit = picKnown(); return (w.items || []).filter(a => !hit(a.name) && !hit(a.alt)); };
+export const picWaits = () => [...(S.picWait || []), ...(S.partnerPicWait || []).filter(w => !(S.picWait || []).some(o => o.id === w.id))].filter(w => !picHad(w.id));
+export function picRetry(force) {   // true = something changed
+  let ch = false;
+  for (const w of force ? picWaits() : [...(S.picWait || [])]) {
+    if (picHad(w.id)) { S.picWait = (S.picWait || []).filter(x => x.id !== w.id); ch = true; continue; }
+    if (picArrived(w, w.items, force)) ch = true;
+  }
+  return ch;
+}
+function picArrived(d, items, force) {
+  const byId = new Map(Object.entries(picLS.map).map(([k, v]) => [v.id, k])), at = Date.parse(d.at) || Date.now(), gone = new Set(), pb = uid(), hit = picKnown();
+  let unk = 0;
   const add = items.map(a => {
     const sh = S.shop.find(x => !x.done && !gone.has(x.id) && x.pic && x.pic.id === a.id) || S.shop.find(x => !x.done && !gone.has(x.id) && byId.get(a.id) === Sh.norm(itemName(x)));
     if (sh) gone.add(sh.id);
-    const k = byId.get(a.id), name = sh ? itemName(sh) : k ? k[0].toUpperCase() + k.slice(1) : a.name;
-    return { id: uid(), text: name, qty: picQty(a), ...(sh && sh.from ? { from: sh.from } : {}), ts: Date.now(), by: D.me(), pic: d.id, pb };   // from = 🔒 bought for that recipe   // pb: this batch (G28: two of his devices)
+    const k = byId.get(a.id), name = sh ? itemName(sh) : k ? k[0].toUpperCase() + k.slice(1) : a.name, known = hit(a.name) || hit(name);
+    if (!known) unk++;
+    a.alt = name !== a.name ? name : undefined;   // her word for it also counts as known (rezepte.py shows it to Claude)
+    return { id: uid(), text: known || name, qty: picQty(a), ...(sh && sh.from ? { from: sh.from } : {}), ts: Date.now(), by: D.me(), pic: d.id, pb };   // from = 🔒 bought for that recipe   // pb: this batch (G28: two of his devices)
   });
+  if (unk && !force) {
+    const old = (S.picWait || []).find(w => w.id === d.id), w = { id: d.id, at: d.at || null, ts: old ? old.ts : Date.now(), items: items.map(({ id, name, unit, n, alt }) => ({ id, name, unit, n, ...(alt ? { alt } : {}) })) };
+    if (old && JSON.stringify(old) === JSON.stringify(w)) return false;
+    S.picWait = [...(S.picWait || []).filter(x => x.id !== d.id), w];
+    if (!old) toast(`📦 Picnic war da – ${unk} ${unk === 1 ? 'Sache ist' : 'Sachen sind'} neu. Die nächste Claude-Session trägt alles in den Vorrat.`);
+    return true;
+  }
+  S.picWait = (S.picWait || []).filter(x => x.id !== d.id);
   let miss = 0;
   S.shop.forEach(x => { if (!gone.has(x.id) && x.pic && x.pic.ts < at && !!x.me === mineOn()) { delete x.pic; miss++; } });   // (only the list of THIS account)   // was in the cart, didn't come: back on the list
   S.shop = S.shop.filter(x => !gone.has(x.id));
@@ -188,7 +215,19 @@ function picArrived(d, items) {
   if (add.length) try { localStorage.setItem('gn_hq', 'vorrat'); ui.lastQ.hello = 'vorrat'; } catch (e) {}
   if (add.length) { confetti(50); toast('📦 Picnic war da – ' + add.length + (add.length === 1 ? ' Sache' : ' Sachen') + ' im Vorrat' + (miss ? ` · ${miss} kam${miss === 1 ? '' : 'en'} nicht` : '')); }
   S.picCheered = [...new Set([...(S.picCheered || []), d.id])];
+  return true;
 }
+// 📦 the waiting delivery: what's new, that Claude does it, and the fallback button
+export function picWaitModal() {
+  const ws = picWaits(); if (!ws.length) { closeModal(); return; }
+  const rows = ws.map(w => { const u = picUnknown(w), n = (w.items || []).length, day = w.at ? new Date(w.at).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'numeric' }) : '';
+    return `<p><b>Picnic${day ? ' vom ' + esc(day) : ''}</b> – ${n} Sachen, ${u.length} davon neu</p><p class="muted" style="margin-top:-6px">${u.slice(0, 12).map(a => esc(a.name)).join(' · ')}${u.length > 12 ? ' …' : ''}</p>`; }).join('');
+  modal(`<div style="text-align:center"><p style="font-size:44px;margin:4px 0">📦</p><h2>Picnic wartet auf Claude</h2></div>${rows}
+    <p>Claude kennt ein paar Sachen noch nicht. Die nächste Claude-Session gibt ihnen saubere Namen – dann kommt die ganze Lieferung von selbst in den Vorrat.</p>
+    <button class="btn green wide" data-a="close">Gut, ich warte</button>
+    <div class="row"><button class="btn soft" data-a="picself">Jetzt selbst eintragen (mit Picnic-Namen)</button></div>`);
+}
+export const picWaitBtn = cls => picWaits().length ? `<button class="${cls}" data-a="picwait">📦 Picnic wartet auf Claude</button>` : '';
 // 📦 the cheer for EACH person once per delivery (user: only the phone that moved it in cheered) — also when the partner's
 // phone did it. Recent deliveries only (2 days), and none where this person's own phone added it (that one already cheered).
 export function picCheer() {
