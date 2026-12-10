@@ -135,9 +135,12 @@ export const itemQty = x => x.qty !== undefined ? x.qty : splitAmount(x.text).qt
 // in the same minute and everything was there twice), only the person who added it first counts — same answer on both phones
 // 🏷️ his ask 2026-12-07: Claude cleans the names (Gut&Günstig Spaghetti → Spaghetti, Fond → Gemüsefond) through
 // post/claude.json vorrat.ren = {addId: name} (tools/rezepte.py namen); the raw name stays in x.raw
-export const vorratAdds = () => { const ren = (S.claudeVorrat || {}).ren || {};
-  return [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || []), ...((S.claudeVorrat || {}).add || [])].filter(Boolean)   // + 🧾 Claude's receipt adds (G23)
-    .map(x => ren[x.id] && ren[x.id] !== x.text ? { ...x, text: ren[x.id], raw: x.text } : x); };
+// 🏷️ his ask 2026-12-10: + vorrat.names = {raw name key: clean name}, a table, so each product is named once and every later
+// delivery/receipt shows the clean name at once (ren per entry still wins). Key = nkey() in tools/rezepte.py
+const nkey = t => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+export const vorratAdds = () => { const cv = S.claudeVorrat || {}, ren = cv.ren || {}, names = cv.names || {};
+  return [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || []), ...(cv.add || [])].filter(Boolean)   // + 🧾 Claude's receipt adds (G23)
+    .map(x => { const n = ren[x.id] || names[nkey(x.text)]; return n && n !== x.text ? { ...x, text: n, raw: x.text } : x; }); };
 export function picOwners(adds) {
   const o = {};
   for (const x of adds) {
