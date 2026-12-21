@@ -29,6 +29,9 @@ export function mergeStates(local, remote, base = null) {
   m.dogBath = ((older.dogBath || {}).u || 0) > ((newer.dogBath || {}).u || 0) ? older.dogBath : newer.dogBath;   // 🛁 bath supplies: the last edit wins
   m.wb = ((older.wb || {}).u || 0) > ((newer.wb || {}).u || 0) ? older.wb : newer.wb;
   m.myPic = ((older.myPic || {}).u || 0) > ((newer.myPic || {}).u || 0) ? older.myPic : newer.myPic;   // 🙋 G28 own Picnic login: the last edit wins   // 💶 Wochenbudget: the last edit wins
+  { const b = Object.assign({}, older.bc || {}); for (const [k, v] of Object.entries(newer.bc || {})) if (!b[k] || (v.u || 0) >= (b[k].u || 0)) b[k] = v; m.bc = b; }   // 📷 G52 barcodes: per code the newer
+  { const o = Object.assign({}, older.vOk || {}); for (const [k, v] of Object.entries(newer.vOk || {})) o[k] = Math.max(o[k] || 0, v); m.vOk = o; }   // 🧐 G52 "Noch da?"
+  m.bcWait = join('bcWait');   // ❓ G52 parked codes (assigned on one device = gone)
   if (older.prices || newer.prices) m.prices = priceMerge(older.prices, newer.prices);   // 💶 price book: per thing the newer entry
   { const g = new Map(); [].concat(older.shopGone || [], newer.shopGone || []).forEach(x => x && g.set(x.id, x)); m.shopGone = [...g.values()].slice(-500); }   // 🎁 unwrapped on any of her devices = unwrapped
   m.hiddenRecipes = [...new Set([].concat(newer.hiddenRecipes || [], older.hiddenRecipes || []))];

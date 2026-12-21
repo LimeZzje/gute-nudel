@@ -92,6 +92,8 @@ export function postObj() { // what the partner reads: my handed-over tasks and 
     ent: S.entMine || {},   // 🧭 Entdecker: what I swiped onto "Das kochen wir"
     kn: S.knMine || {},   // 💡 KNIFFlicheNudel: my verdicts + setup ticks
     ...(picLS.tok && !mineOn() ? { pic: S.picNext || null } : {}),   // 🙋 his own account's slot stays on his devices
+    bc: S.bc || {},   // 📷 G52: barcode → Vorrat thing, learned once on either phone
+    vok: vokPost(),   // 🧐 G52: "Noch da?" answers {item id: ts}
     picWait: S.picWait || [],   // 📦 2026-12-10: deliveries waiting for Claude's names (tools/rezepte.py reads them)
     wb: S.wb || null,   // 💶 G27: the team's Wochenbudget (the newer u wins)
     prices: S.prices || {},   // 💶 the price book from Picnic searches (per thing the newer entry wins)
@@ -199,6 +201,15 @@ export function useGroup(id, extra) {
   const g = vGroup(id), ids = g ? g.ids : [id];
   if (extra && extra.set) { useRec(ids[0], extra); ids.slice(1).forEach(i => useRec(i)); } else ids.forEach(i => useRec(i));
 }
+// 📷 G52 one pack of a thing is empty (scanned): the oldest item of the group; with a known pack size (Open Food Facts) and
+// more than one pack's worth left only that much is taken, else the item is gone. → the new use records' ids (for undo)
+export function usePack(id, pack) {
+  const g = vGroup(id); if (!g) return [];
+  const x = [...g.items].sort((a, b) => (a.ts || 0) - (b.ts || 0))[0], n0 = (S.vorratUsed || []).length;
+  if (pack && x.left && qtyOk(x.left, pack) && x.left.n - pack.n > 1e-6) useRec(x.id, { amt: pack }); else useRec(x.id);
+  return S.vorratUsed.slice(n0).map(u => u.id);
+}
+const vokPost = () => Object.fromEntries(Object.entries(S.vOk || {}).filter(([, t]) => Date.now() - t < 120 * VDAY));
 const useRec = (item, extra = {}) => { (S.vorratUsed = S.vorratUsed || []).push({ id: uid(), item, ts: Date.now(), ...extra }); };
 function useVorrat(ids) { ids.forEach(id => useRec(id)); }
 function vorratPost() { // used-up things stay listed a while so the other phone sees them go; then they're forgotten
@@ -263,6 +274,8 @@ export async function syncPost() {
     if ('schein' in p && (p.schein || null) !== (S.partnerSchein || null)) { S.partnerSchein = p.schein || null; changed = true; }
     if (bzReceive(p)) changed = true;
     if (fsReceive(p)) changed = true;
+    if (p.bc && JSON.stringify(p.bc) !== JSON.stringify(S.partnerBc || {})) { S.partnerBc = p.bc; changed = true; }   // 📷 G52
+    if (p.vok && JSON.stringify(p.vok) !== JSON.stringify(S.partnerVOk || {})) { S.partnerVOk = p.vok; changed = true; }   // 🧐 G52
     if (p.vorrat && JSON.stringify(p.vorrat) !== JSON.stringify(S.partnerVorrat)) { S.partnerVorrat = p.vorrat; changed = true; if (picCheer()) changed = true; }
     if (shopMerge(p.shop)) changed = true;
     try { const c = await D.readClaudePost(); if (c && c.vorrat && JSON.stringify(c.vorrat) !== JSON.stringify(S.claudeVorrat)) { S.claudeVorrat = c.vorrat; changed = true; } } catch (e) {}   // 🧾 G23

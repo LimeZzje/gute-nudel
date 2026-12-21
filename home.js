@@ -201,7 +201,7 @@ function deckOpen(id) {
 export function wireDeck() {
   let c = null, x0 = 0, dx = 0, moved = false;
   document.addEventListener('pointerdown', e => {
-    const k = e.target.closest('.dd-card'); if (!k || e.button) return;
+    const k = e.target.closest('.dd-card'); if (!k || e.button || k.classList.contains('vd-card')) return;   // (🧐 G52's deck wires itself)
     c = k; x0 = e.clientX; dx = 0; moved = false; try { c.setPointerCapture(e.pointerId); } catch (er) {} c.style.transition = 'none';
   });
   document.addEventListener('pointermove', e => {

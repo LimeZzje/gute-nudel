@@ -28,6 +28,7 @@ import { mergeStates } from './merge.js';
 import { knParty, knReconcile } from './kniff.js';   // 💡 KNIFFlicheNudel (also fills A with kniff / knv / …)
 import { plParty, plReconcile } from './platz.js';   // 🍪 Plätzchen-Rush (also fills A with plaetz / plopen / …)
 import { pushSync } from './faellig.js';   // due dates: fills A with duepick / snooze / push* ...
+import { wireVDeck } from './scan.js';   // 📷🧐 G52 Vorrat scan + Noch da? (also fills A + FORMS)
 import './actions.js';   // fills the action table A (exports nothing)
 
 // ---------- header ----------
@@ -129,7 +130,7 @@ function bind() {
   });
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tab === 'heute') ui.htab = 'heute'; ui.tab = b.dataset.tab; ui.sub = null; tabChip(); render(); scrollTo(0, 0); });
   $('#cloud').addEventListener('click', settings);
-  wireDeck(); wireVSwipe(); wireEntSwipe();
+  wireDeck(); wireVSwipe(); wireEntSwipe(); wireVDeck();
   $('#refresh').addEventListener('click', refreshAll);
   $('#stars').addEventListener('click', A.stars);
   $('#rankbtn').addEventListener('click', rankModal);
