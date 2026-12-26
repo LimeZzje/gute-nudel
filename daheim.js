@@ -4,7 +4,7 @@ import * as Bk from './book.js';
 import { addDays, esc, longDate, monday, parse, shortDate, today, toolBtns, weekDays } from './core.js';
 import { S, ui } from './state.js';
 import { shopList, vorratGroups } from './sync.js';
-import { choreNext, choreRhythm, isDaily, planAhead, seltenProposals } from './chores.js';
+import { choreNext, choreRhythm, isDaily, planAhead, rPaused, seltenProposals } from './chores.js';
 import { scheinOn } from './core.js';
 import { giftCards } from './heute.js';
 import { viewRelax } from './relax.js';
@@ -76,6 +76,7 @@ export function viewHN() {
   return h + viewCook();   // (🧭 the Entdecker card already sits on the Kochbuch's Kochen page)
 }
 function viewHaushalt() {
+  if (rPaused(today())) return `<div class="sec-title" style="margin-top:6px">Routinen</div><p class="muted" style="margin:0 4px 14px">${C.RPAUSE_LABEL}</p>`;   // 🍼 G53
   let h = `<div class="sec-title" style="margin-top:6px">Routinen – laufen von allein</div>
     <p class="muted" style="margin:0 4px 14px">Was regelmäßig dran ist, kommt von selbst auf deine Seite, wenn es Zeit ist – du musst nicht dran denken. Und wenn du magst, wartet danach am selben Tag etwas Schönes auf dich.</p>`;
   h += giftCards();

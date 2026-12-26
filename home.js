@@ -1,5 +1,6 @@
 // HOME: greeting, numbers, the swipe deck, event bubbles, the Nudel-Zeitung (NEWS), viewHome, Nudel-Rush (A.game).
 import * as C from './content.js';
+import { rPaused } from './chores.js';
 import * as D from './data.js';
 import * as Car from './car.js';
 import { openGame } from './spiel.js';
@@ -258,6 +259,7 @@ export function viewHome() {
     ${heute.slice(0, 3).map(i => { const c = i.chore && S.chores.find(x => x.id === i.chore);
       return `<div class="item home-item" data-id="${i.id}"><button class="chk" data-a="tick" data-id="${i.id}" aria-label="Erledigt"></button><div class="txt"><span>${c ? c.icon + ' ' : ''}${esc(i.text)}</span></div></div>`; }).join('')}
     ${heute.length > 3 ? `<button class="more-link" data-a="go" data-tab="heute">+ ${heute.length - 3} weitere ›</button>` : ''}</div>`;
+  if (rPaused(t)) h += `<p class="muted" style="margin:4px 6px 10px">${C.RPAUSE_LABEL}</p>`;   // 🍼 G53
   h += tapCard();
   h += essenCard();
   // next appointments (today + tomorrow), the car included

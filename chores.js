@@ -11,7 +11,9 @@ import { bzEditorChip, bzOn } from './babyzeit.js';
 
 // ---------- recurring chores: due ones land on today's page by themselves ----------
 export const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+export const rPaused = d => d < C.RPAUSE_TO;   // 🍼 G53
 export function choreDue(c, d) {
+  if (rPaused(d) && !isDaily(c)) return false;   // 🍼 G53: routines rest (every-day ones are tap buttons, untouched)
   if (c.hh && c.hh.some(a => a.who !== D.me() && d >= a.due && d <= a.day)) return false;
   if (c.walks && walkCount(c.walks, D.me(), d) === 0) return false;   // 🐶 no walk of mine that day   // 🏠 G46: the other one does it this time
   if (c.giveTo && c.giveAt && d >= c.giveAt) return false;   // 👶 G37: moving to the partner from that day on (hidden here, never lost)
@@ -21,6 +23,7 @@ export function choreDue(c, d) {
   }
   if ((c.skip && c.skip > d) || c.last === d) return false;
   if (c.week && c.week.length) return c.week.includes(parse(d).getDay());
+  if (!isDaily(c) && (!c.last || c.last < C.RPAUSE_TO)) return daysBetween(addDays(C.RPAUSE_TO, -1), d) >= (c.every || 7);   // 🍼 G53: fresh start after the pause
   return !c.last || daysBetween(c.last, d) >= (c.every || 7);
 }
 export function choreWhen(c) { // "heute", "morgen", "in 3 Tagen", "Mo"
@@ -143,6 +146,7 @@ export function scheduleChores(force) {
   const free = c => choreDue(c, d) && !onPage(c) && !doneToday(c);
   // 🔁 his ask 2026-12-07: every-day routines are tap buttons on Home (taps.js), never Heute lines; old lines go
   S.items = S.items.filter(i => !(i.chore && i.where === 'heute' && isDaily(S.chores.find(c => c.id === i.chore) || {})) && !i.gm);
+  if (rPaused(d)) S.items = S.items.filter(i => !(i.chore && i.where === 'heute') && !i.hh);   // 🍼 G53: routine lines + hand-over lines go while paused
   if (rp) {
     S.chores.filter(c => c.id === force && !isDaily(c) && free(c)).forEach(c => { put(c); if (!rp.includes(c.id)) rp.push(c.id); });
     const cand = S.chores.filter(c => !isDaily(c) && free(c) && !rp.includes(c.id));

@@ -14,7 +14,7 @@ import { A, S, ui } from './state.js';
 import { pn } from './sync.js';
 import { render } from './app.js';
 import { askFlags, eisen, flagTags, setFlags } from './flags.js';
-import { choreDone, choreDue, choreNext, isDaily, moveRoutine, planAhead } from './chores.js';
+import { choreDone, choreDue, choreNext, isDaily, moveRoutine, planAhead, rPaused } from './chores.js';
 import { setWalks, walkCount, walksPost } from './walks.js';
 import { isOfficeMe, lineCap, nextFree, officeDays, officePost, setOffice } from './office.js';
 import { scheduleChores } from './chores.js';
@@ -58,7 +58,7 @@ function myRoutines() {
   // 🏃 G45: due (or overdue) but no place in these 7 days → it waits in the Liste
   out._w = S.chores.filter(c => !isDaily(c) && !placed.has(c.id) && choreDue(c, t)).map(c => ({ id: c.id, t: c.icon + ' ' + c.name }));
   // 🗓️ his ask 2026-11-28: every household routine NOT in these 7 days, plannable anyway (doing it early restarts its rhythm)
-  out._x = S.chores.filter(c => c.kind !== 'eigen' && !isDaily(c) && !placed.has(c.id) && !choreDue(c, t)).map(c => ({ id: c.id, t: c.icon + ' ' + c.name, next: choreNext(c), heavy: !!c.heavy }));
+  out._x = rPaused(t) ? [] : S.chores.filter(c => c.kind !== 'eigen' && !isDaily(c) && !placed.has(c.id) && !choreDue(c, t)).map(c => ({ id: c.id, t: c.icon + ' ' + c.name, next: choreNext(c), heavy: !!c.heavy }));
   return out;
 }
 // an older phone posts plain labels / rows without the 🏠 info: treat them as household (all of hers were unmarked), so the

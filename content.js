@@ -105,6 +105,10 @@ export const COMBO_REWARD_STARS = 2;
 // 🔁 G30 + G39: a day has room for DAY_BUDGET normal routines (the every-day ones sit outside it).
 // A routine's size (c.size) uses up this much of it: klein / normal / groß / ganzer Tag. Tune here.
 export const DAY_BUDGET = 3;
+// 🍼 G53 (his pick 2026-12-26): all routines rest on both phones until this day (the every-day tap buttons stay).
+// From then on everything restarts fresh: "alle N Tage" counts as done the day before, nothing is overdue.
+export const RPAUSE_TO = '2027-03-01';
+export const RPAUSE_LABEL = '🍼 Pause bis März';
 export const ROUTINE_CAP = DAY_BUDGET;   // (G30's name, kept for old callers)
 export const SIZE_W = { k: 0.5, n: 1, g: 2, v: 3 };
 // 🧺 G36 the app builds the day: about DAY_LINES lines (routines + to-dos); to-dos between TODO_MIN and TODO_MAX
