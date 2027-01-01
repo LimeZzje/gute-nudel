@@ -12,7 +12,7 @@ import { $, addDays, closeModal, commit, confetti, esc, floatStar, longDate, mod
 import { A, S, ui } from './state.js';
 import { askVorrat, mineOn, shopList, shopMine, consumeFor, earn, fmtQty, groupQty, itemName, itemQty, parseQty, pn, splitAmount, useGroup, vGroup, vaskDone } from './sync.js';
 import { rankModal } from './rank.js';
-import { ceRead, choreDone, choreDue, choreItemId, choreModal, choreNext, choreRhythm, daysBetween, delegateModal, guessIcon, isPick, planChanged, plannedDay, scheduleChores, seltenApply, seltenKeep, setChoreNext, slidCount } from './chores.js';
+import { ceRead, choreDone, choreDue, choreItemId, choreModal, choreNext, choreRhythm, daysBetween, guessIcon, isPick, planChanged, plannedDay, scheduleChores, seltenApply, seltenKeep, setChoreNext, slidCount } from './chores.js';
 import { again, tick, tickParts } from './heute.js';
 import { inQ } from './daheim.js';
 import { ownRitualForm, rateRitual, ritualById, rxP } from './relax.js';
@@ -81,38 +81,6 @@ Object.assign(A, {
   toheute(el) { const i = S.items.find(x => x.id === el.dataset.id); if (i) { i.where = 'heute'; S.today.planned = true; S.today.closed = false; commit(); toast('Auf der Seite von heute ☀'); } },
   del(el) { S.items = S.items.filter(x => x.id !== el.dataset.id); commit(); },
 
-  delegate() { ui.dpicks = new Set(); ui.dtoday = false; delegateModal(); },
-  dpick(el) { const id = el.dataset.id; ui.dpicks.has(id) ? ui.dpicks.delete(id) : ui.dpicks.add(id); delegateModal(); },
-  dtoday() { ui.dtoday = !ui.dtoday; delegateModal(); },
-  dsend() {
-    const picked = S.items.filter(i => ui.dpicks.has(i.id)); if (!picked.length) return;
-    S.items = S.items.filter(i => !ui.dpicks.has(i.id));
-    const listOf = i => { const c = i.chore && S.chores.find(x => x.id === i.chore); return c && (c.tools || []).includes('list') && shopList(false).some(x => !x.done) ? shopList(false).filter(x => !x.done).map(x => x.text) : (i.list ? i.list.filter(x => !x.done).map(x => x.text) : null); };
-    picked.forEach(i => { const list = listOf(i); S.sent.push({ id: uid(), text: i.text, today: !!ui.dtoday, ts: Date.now(), status: 'wartet', ...(list ? { list } : {}) }); });
-    picked.forEach(i => { const c = i.chore && S.chores.find(x => x.id === i.chore); if (c) choreDone(c, today()); });   // handed over counts as handled
-    S.log.push({ id: uid(), text: picked.length + (picked.length === 1 ? ' Aufgabe' : ' Aufgaben') + ' an ' + pn() + ' abgegeben', kind: 'delegate', n: picked.length, day: today(), ts: Date.now(), stars: 1 }); earn(1);
-    closeModal(); commit(true);
-    modal(`<h2>Abgegeben!</h2><p>Nicht alles allein machen zu müssen, ist auch eine Stärke.</p><p>+1 gute Nudel Stern ⭐</p><p class="muted">${esc(pn())} sieht ${picked.length === 1 ? 'die Aufgabe' : 'die Aufgaben'} beim nächsten Öffnen der App.</p><div class="row"><button class="btn" data-a="close">💛</button></div>`);
-  },
-  withdraw(el) {
-    const x = S.sent.find(y => y.id === el.dataset.id); if (!x || x.status === 'erledigt') return;
-    modal(`<h2>Zurückholen?</h2><p><b>${esc(x.text)}</b> kommt zurück auf deine Liste${x.status === 'ok' ? ' und verschwindet bei ' + esc(pn()) : ''}.</p><div class="row"><button class="btn" data-a="withdrawyes" data-id="${x.id}">Ja, zurückholen</button><button class="btn soft" data-a="close">Doch nicht</button></div>`);
-  },
-  withdrawyes(el) {
-    const x = S.sent.find(y => y.id === el.dataset.id); if (!x || x.status === 'erledigt') return closeModal();
-    x.status = 'weg'; x.wts = Date.now();
-    S.items.unshift({ id: uid(), text: x.text, where: 'liste', created: Date.now() });
-    closeModal(); commit(true); toast('Zurück auf deiner Liste 📋');
-  },
-  accept(el) {
-    const x = S.incoming.find(y => y.id === el.dataset.id); if (!x) return;
-    S.items.push({ id: uid(), text: x.text, where: x.today ? 'heute' : 'liste', created: Date.now(), from: pn(), did: x.id, ...(x.today ? { urgent: true } : {}), ...(x.list ? { list: x.list.map(t => ({ id: uid(), text: t, done: false })) } : {}) });
-    if (x.today) { S.today.planned = true; S.today.closed = false; }
-    S.answered[x.id] = { status: 'ok', ts: Date.now() }; S.incoming = S.incoming.filter(y => y !== x);
-    commit(true); toast(x.today ? 'Steht auf deiner Seite für heute ☀' : 'Steht jetzt auf deiner Liste 📋');
-  },
-  declinestart(el) { ui.declining = el.dataset.id; render(); const i = document.querySelector('form[data-f="decline"] input'); if (i) i.focus(); },
-  declinecancel() { ui.declining = null; render(); },
   combostart(el) {
     const c = C.COMBOS.find(x => x.id === el.dataset.id); if (!c) return;
     const it = { id: uid(), text: c.work, where: 'heute', created: Date.now(), quest: c.icon };
@@ -299,17 +267,17 @@ Object.assign(A, {
   picsec() { ui.picOpen = !ui.picOpen; render(); },
   shopdoneask() {   // "Fertig eingekauft" asks once: what goes into the Vorrat, what stays on the list (user 2026-10-20)
     const L = shopList(shopMine()), got = L.filter(x => x.done), rest = L.filter(x => !x.done), pic = rest.filter(x => x.pic).length; if (!got.length) return;
-    modal(`<h2>🧊 Ab in den Vorrat?</h2><p>Diese ${got.length === 1 ? 'Sache kommt' : got.length + ' Sachen kommen'} von der Einkaufsliste in den Vorrat:</p>
+    modal((C.VFROZEN ? `<h2>✅ Fertig eingekauft?</h2><p>Diese ${got.length === 1 ? 'Sache kommt' : got.length + ' Sachen kommen'} von der Einkaufsliste:</p>` : `<h2>🧊 Ab in den Vorrat?</h2><p>Diese ${got.length === 1 ? 'Sache kommt' : got.length + ' Sachen kommen'} von der Einkaufsliste in den Vorrat:</p>`) + `
       <p style="text-align:left"><b>${got.map(x => esc(itemName(x)) + (itemQty(x) ? ' ' + esc(fmtQty(itemQty(x))) : '')).join(' · ')}</b></p>
       ${rest.length ? `<p class="muted">${rest.length - pic ? `${rest.length - pic} nicht abgehakte ${rest.length - pic === 1 ? 'bleibt' : 'bleiben'} auf der Liste.` : ''}${pic ? ` ${pic} 🧺 im Picnic-Warenkorb ${pic === 1 ? 'kommt' : 'kommen'} mit der Lieferung.` : ''}</p>` : ''}
-      <div class="row"><button class="btn soft" data-a="close">Noch nicht</button><button class="btn green" data-a="shopdone">Ja, ab in den Vorrat</button></div>`);
+      <div class="row"><button class="btn soft" data-a="close">Noch nicht</button><button class="btn green" data-a="shopdone">${C.VFROZEN ? 'Ja, fertig' : 'Ja, ab in den Vorrat'}</button></div>`);
   },
   shopdone() {
     closeModal();
     const got = shopList(shopMine()).filter(x => x.done); if (!got.length) return;
-    S.vorratAdd = (S.vorratAdd || []).concat(got.map(x => ({ id: uid(), text: itemName(x), qty: itemQty(x) || null, ...(x.q && !itemQty(x) ? { q: x.q } : {}), ...(x.from ? { from: x.from } : {}), src: x.from ? 'rezept' : x.src || 'liste', ts: Date.now(), by: D.me() })));   // from: the recipe it was bought for (🔒 reserve.mjs, 2026-11-29)   // src (user 2026-12-10): where the name comes from, Claude only names 'liste' (her own words)
+    if (!C.VFROZEN) S.vorratAdd = (S.vorratAdd || []).concat(got.map(x => ({ id: uid(), text: itemName(x), qty: itemQty(x) || null, ...(x.q && !itemQty(x) ? { q: x.q } : {}), ...(x.from ? { from: x.from } : {}), src: x.from ? 'rezept' : x.src || 'liste', ts: Date.now(), by: D.me() })));   // from: the recipe it was bought for (🔒 reserve.mjs, 2026-11-29)   // src (user 2026-12-10): where the name comes from, Claude only names 'liste' (her own words)
     const gone = new Set(got.map(x => x.id)); S.shop = S.shop.filter(x => !gone.has(x.id)); commit(true); confetti(50);
-    toast('🧊 ' + got.length + (got.length === 1 ? ' Sache' : ' Sachen') + ' im Vorrat');
+    toast(C.VFROZEN ? '✅ ' + got.length + (got.length === 1 ? ' Sache' : ' Sachen') + ' eingekauft' : '🧊 ' + got.length + (got.length === 1 ? ' Sache' : ' Sachen') + ' im Vorrat');   // 🧊 G54
   },
   vorratdel(el) { useGroup(el.dataset.id); commit(true); },
   // 🧊 Daheim row swiped away = "Ist alle!" (user 2026-11-06), undo in the toast
@@ -519,6 +487,12 @@ Object.assign(A, {
           S.shop.splice(S.shop.indexOf(x0) + 1 + S.shop.filter(y => y.sortOf === x0.id).length, 0, Object.assign(x, { sortOf: x0.id }));
         }
         x.pic = { id: r.pick.id, name: r.pick.name, ts: now, ...(r.n > 1 ? { n: r.n } : {}) };
+      }
+      if (C.VFROZEN) {   // 🧊 G54: a recipe whose things just went into the Picnic cart counts as shopped ("Eingekauft für");
+        // dishes of an older order make room once a newer order brings new ones
+        const titles = new Set(S.shop.filter(y => y.pic && y.pic.ts === now && y.from).map(y => y.from)); let hit = false;
+        S.dishes = (S.dishes || []).map(d => { const rr = recipeById(d.id); if (rr && titles.has(rr.title) && !d.sent) { hit = true; return { ...d, sent: now }; } return d; });
+        if (hit) S.dishes = S.dishes.filter(d => !d.sent || d.sent > now - 864e5);
       }
       commit(true);
       ui.pic = { step: 'done', added: added - bad.length, bad, nf, checked: !!inCart, sum }; picModal();
@@ -737,16 +711,6 @@ Object.assign(A, {
     commit(); weekLogModal(); toast('Entfernt');
   },
   weeklogback() { weekLogModal(); },
-  weeksent(el) { // this week's handed-over tasks and what became of them
-    const days = weekDays(el.dataset.w), from = parse(days[0]).getTime() + 3 * 3600e3, to = from + 7 * 864e5;
-    const list = S.sent.filter(x => x.ts >= from && x.ts < to).sort((a, b) => b.ts - a.ts), n = weekStats(el.dataset.w).sent;
-    const lbl = { wartet: ['wartet', ''], ok: ['übernommen 💛', ''], erledigt: ['erledigt 🎉', 'st-erledigt'], nein: ['zurück', 'st-nein'], weg: ['zurückgeholt', 'st-nein'] };
-    modal(`<div style="text-align:left"><h2 style="text-align:center">🤝 Abgegeben</h2>
-      <p class="muted" style="text-align:center">${n === 1 ? 'Eine Aufgabe' : n + ' Aufgaben'} diese Woche an ${esc(pn())} – du musst nicht alles allein machen.</p>
-      ${list.length ? `<ul class="list-plain">${list.map(x => `<li><span>${esc(x.text)}${x.status === 'nein' && x.reason ? `<br><span class="muted">„${esc(x.reason)}“</span>` : ''}${x.thanked ? ' ' + x.thanked : ''}</span><span class="st ${(lbl[x.status] || ['', ''])[1]}">${(lbl[x.status] || [x.status])[0]}</span></li>`).join('')}</ul>`
-        : `<p class="muted">Die Einzelheiten sind schon aufgeräumt – gezählt bleibt’s trotzdem.</p>`}
-      <div class="row"><button class="btn soft" data-a="close">Schließen</button></div></div>`);
-  },
   storyclose() { const s = $('#story'); if (s) s.remove(); render(); },
   settings, settingsclose() {
     const n = $('#s-name'), k = $('#s-nick');

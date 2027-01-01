@@ -1,5 +1,5 @@
 // Shared with the partner: the shopping list merge, the post (handed-over tasks, stats, Termine, Vorrat), quantities,
-// the Vorrat, syncPost(), earning stars, and the thank-you when the partner finished a handed-over task.
+// the Vorrat, syncPost(), earning stars.
 import { bzPost, bzReceive } from './babyzeit.js';
 import { blogPost, blogReceive } from './babylog.js';
 import { fsPost, fsReceive } from './fruehstueck.js';
@@ -7,6 +7,7 @@ import * as Sh from './shop.js';
 import * as D from './data.js';
 import * as Car from './car.js';
 import * as G from './geburtstag.js';
+import { VFROZEN } from './content.js';
 import { closeModal, commit, confetti, esc, modal, scheinOn, toast, today, uid } from './core.js';
 import { A, S, ui } from './state.js';
 import { picCheer, picLS, picRetry } from './einkauf.js';
@@ -78,10 +79,7 @@ const MONTH = 30 * 864e5;
 export function postObj() { // what the partner reads: my handed-over tasks and my answers to theirs
   return {
     me: D.me(), name: S.name, ts: Date.now(),
-    out: S.sent.filter(x => x.status !== 'weg' && Date.now() - x.ts < MONTH).map(({ id, text, today, ts, list }) => ({ id, text, today, ts, ...(list ? { list } : {}) })),
-    withdrawn: S.sent.filter(x => x.status === 'weg').map(x => x.id),
     car: Car.raw(S.car),
-    thanks: (S.thanks || []).filter(t => Date.now() - t.ts < MONTH),
     stats: myStats(),
     vorrat: vorratPost(),
     shop: { items: S.shop.filter(x => !x.me), gone: (S.shopGone || []).filter(g => Date.now() - g.ts < MONTH) },
@@ -101,7 +99,6 @@ export function postObj() { // what the partner reads: my handed-over tasks and 
     schein: scheinOn() ? today() : null,
     ...bzPost(),
     ...fsPost(),   // ☕ G38: my lines of today for the breakfast page   // 👶 G37 Baby-Zeit: mode, household lines, offers, confirmations, wants, done-for   // 🟡 G32: the partner sees one quiet line on Home, no message
-    replies: Object.entries(S.answered).filter(([, a]) => Date.now() - a.ts < MONTH).map(([id, a]) => ({ id, ...a })),
   };
 }
 // 🧊 Vorrat (shared, 2026-10-08): "Alles eingekauft!" puts the bought things in; cooking (or ✕) takes them out.
@@ -163,6 +160,7 @@ export function picOwners(adds) {
 // who moved a delivery in: the person + (since G28) the batch, so two of HIS devices moving the same delivery count once too
 export const picKey = x => (x.by || '') + (x.pb ? '|' + x.pb : '');
 export function vorrat() {
+  if (VFROZEN) return [];   // 🧊 G54: frozen = nothing reads it (the stored adds/uses stay untouched)
   const uses = [...(S.vorratUsed || []), ...((S.partnerVorrat || {}).used || [])].filter(Boolean).sort((a, b) => (a.ts || 0) - (b.ts || 0)), seen = new Set(), out = [];
   const adds = vorratAdds(), owner = picOwners(adds);
   for (const x of adds.sort((a, b) => (a.ts || 0) - (b.ts || 0))) {
@@ -255,7 +253,6 @@ export function askVorrat(list) { // after "Jetzt kochen": how much is left of w
     <div class="row"><button class="btn soft" data-a="close">Später</button></div></div>`, '', true);
 }
 export function vaskDone(id) { ui.vask = (ui.vask || []).filter(a => a.id !== id); commit(true); if (ui.vask.length) askVorrat(ui.vask); else closeModal(); }
-const RANK = { wartet: 0, ok: 1, nein: 1, erledigt: 2 };
 let syncing = false;
 export async function syncPost() {
   if (syncing || !D.canPost() || !navigator.onLine) return;
@@ -264,10 +261,8 @@ export async function syncPost() {
   try {
     const p = (await D.readPartnerPost()) || { out: [], replies: [] };
     if (p.me && p.me === D.me()) return;              // never treat my own mailbox as the partner's
-    let changed = false; const back = [], took = [], done = [];
+    let changed = false;
     if (p.name && p.name !== S.partnerName) { S.partnerName = p.name; changed = true; }
-    const thx = (p.thanks || []).filter(t => t && t.id && !(S.thanksSeen || []).includes(t.id));
-    if (thx.length) { S.thanksSeen = [...(S.thanksSeen || []), ...thx.map(t => t.id)].slice(-200); changed = true; }
     if ('pic' in p && JSON.stringify(p.pic) !== JSON.stringify(S.partnerPic || null)) { S.partnerPic = p.pic; changed = true; }
     if (JSON.stringify(p.picWait || []) !== JSON.stringify(S.partnerPicWait || [])) { S.partnerPicWait = p.picWait || []; changed = true; }
     if (p.stats && JSON.stringify(p.stats) !== JSON.stringify(S.partnerStats)) { S.partnerStats = p.stats; changed = true; }
@@ -293,29 +288,11 @@ export async function syncPost() {
     const pc = Car.raw(p.car);
     if (JSON.stringify(pc) !== JSON.stringify(Car.raw(S.partnerCar))) { S.partnerCar = pc; changed = true; }
     const fresh = newForMe(); if (fresh.length) changed = true;
-    const gone = new Set(p.withdrawn || []), pulled = S.items.filter(i => i.did && gone.has(i.did));
-    if (pulled.length) { S.items = S.items.filter(i => !pulled.includes(i)); pulled.forEach(i => { S.answered[i.did] = { status: 'weg', ts: Date.now() }; }); changed = true; }
-    const inc = (p.out || []).filter(x => !S.answered[x.id] && !gone.has(x.id));
-    if (inc.map(x => x.id).join() !== S.incoming.map(x => x.id).join()) { S.incoming = inc; changed = true; }
-    for (const r of p.replies || []) {
-      const x = S.sent.find(y => y.id === r.id);
-      if (!x || x.status === 'weg' || !(r.status in RANK) || RANK[r.status] <= RANK[x.status]) continue;
-      x.status = r.status; x.reason = r.reason || ''; changed = true;
-      if (r.status === 'nein') { S.items.unshift({ id: uid(), text: x.text, where: 'liste', created: Date.now(), back: x.reason }); back.push(x); }
-      else if (r.status === 'ok') took.push(x); else done.push(x);
-    }
-    const before = S.sent.length;
-    S.sent = S.sent.filter(x => x.status === 'wartet' || x.status === 'ok' || Date.now() - (x.wts || x.ts) < 14 * 864e5);
-    if (S.sent.length !== before) changed = true;
+    if (S.incoming && S.incoming.length) { S.incoming = []; changed = true; }   // (2027-01-01: handing tasks over is gone)
     if (changed) commit();
     if (babyNews) toast(`🍼 ${pn()} hat ${babyNews === 1 ? 'eine Sache' : babyNews + ' Sachen'} für den kleinen Menschen abgehakt · +${babyNews} ⭐`);
     babyParty(); gbParty(); snParty(); knParty(); plParty();
-    if (pulled.length) toast(pn() + ' hat zurückgenommen: ' + pulled.map(i => i.text).join(', '));
-    if (back.length) modal(`<h2>Kommt zurück</h2><p>${esc(pn())} kann das gerade nicht übernehmen:</p><div style="text-align:left">${back.map(x => `<p><b>${esc(x.text)}</b><br><span class="muted">„${esc(x.reason)}“</span></p>`).join('')}</div><p class="muted">${back.length > 1 ? 'Die Aufgaben sind' : 'Die Aufgabe ist'} wieder auf deiner Liste.</p><div class="row"><button class="btn" data-a="close">Okay</button></div>`);
-    else if (done.length) doneModal(done);
-    else if (took.length) toast(pn() + ' übernimmt ' + (took.length === 1 ? '„' + took[0].text + '“' : took.length + ' Aufgaben') + ' 💛');
-    if (fresh.length && !back.length) modal(`<h2>📅 Neuer Termin</h2><p>${esc(pn())} hat eingetragen:</p><div style="text-align:left">${fresh.map(b => `<p><b>${esc(b.note || 'Termin')}</b> · ${b.who === 'both' ? 'für euch beide' : 'für dich'}${isCar(b) ? ' · 🚗' : ''}<br><span class="muted">${esc(carDayLabel(carDay(b.start)))} · ${esc(carRange(b))}${Car.isSeries(b) ? ' · 🔁 ' + esc(Car.repLabel(b)) : ''}</span></p>`).join('')}</div><div class="row"><button class="btn" data-a="go" data-tab="termine">Zu den Terminen</button><button class="btn soft" data-a="close">Okay</button></div>`);
-    thx.forEach((t, i) => setTimeout(() => flyEmoji(t.e, 26, pn() + ' sagt danke ' + t.e + (t.text ? '\nfür „' + t.text + '“' : '')), i * 4200));
+    if (fresh.length) modal(`<h2>📅 Neuer Termin</h2><p>${esc(pn())} hat eingetragen:</p><div style="text-align:left">${fresh.map(b => `<p><b>${esc(b.note || 'Termin')}</b> · ${b.who === 'both' ? 'für euch beide' : 'für dich'}${isCar(b) ? ' · 🚗' : ''}<br><span class="muted">${esc(carDayLabel(carDay(b.start)))} · ${esc(carRange(b))}${Car.isSeries(b) ? ' · 🔁 ' + esc(Car.repLabel(b)) : ''}</span></p>`).join('')}</div><div class="row"><button class="btn" data-a="go" data-tab="termine">Zu den Terminen</button><button class="btn soft" data-a="close">Okay</button></div>`);
   } catch (e) { console.warn('post', e); }
   finally { syncing = false; }
 }
@@ -323,30 +300,3 @@ export function answerDone(item) { if (item.did) { S.answered[item.did] = { stat
 export function earn(n) { S.stars += n; S.earned += n; }
 
 
-// ---------- the partner finished a task I handed over: celebrate, and say thanks with flying emojis ----------
-const THX = [['🥳', 'Party'], ['🔥', 'Feuer'], ['😌', 'Entspannt'], ['😊', 'Freu mich']];
-function doneModal(list) {
-  confetti(90);
-  modal(`<h2>${esc(pn())} hat’s erledigt! 🎉</h2>
-    <div class="done-list">${list.map(x => `<p>✓ <b>${esc(x.text)}</b></p>`).join('')}</div>
-    <p class="muted">Ein Ding weniger für dich. Sag danke:</p>
-    <div class="thx">${THX.map(([e, l]) => `<button class="thx-b" data-a="thank" data-e="${e}" data-ids="${list.map(x => x.id).join(',')}" aria-label="${l}">${e}</button>`).join('')}</div>
-    <div class="row"><button class="btn soft" data-a="close">Später</button></div>`, 'done-modal');
-}
-function flyEmoji(e, n = 26, msg = '') { // emojis float up across the whole screen (with a message on top), then vanish
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { if (msg) toast(msg); return; }
-  const box = document.createElement('div'); box.className = 'fly';
-  if (msg) { const m = document.createElement('div'); m.className = 'fly-msg'; m.textContent = msg; box.appendChild(m); }
-  for (let i = 0; i < n; i++) {
-    const s = document.createElement('span'); s.textContent = e;
-    s.style.cssText = `left:${Math.random() * 92}%;font-size:${28 + Math.random() * 34}px;animation-duration:${2.2 + Math.random() * 1.6}s;animation-delay:${Math.random() * .9}s;--dx:${(Math.random() - .5) * 140}px;--r:${(Math.random() - .5) * 80}deg`;
-    box.appendChild(s);
-  }
-  document.body.appendChild(box); setTimeout(() => box.remove(), 4800);
-}
-A.thank = el => {
-  const ids = el.dataset.ids.split(','), e = el.dataset.e, tasks = S.sent.filter(x => ids.includes(x.id));
-  S.thanks = S.thanks || [];
-  tasks.forEach(x => { S.thanks.push({ id: uid(), task: x.id, text: x.text, e, ts: Date.now() }); x.thanked = e; });
-  closeModal(); commit(true); flyEmoji(e, 12); toast('Danke geschickt ' + e);
-};

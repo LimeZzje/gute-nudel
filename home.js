@@ -11,7 +11,7 @@ import { addDays, closeModal, commit, dayDone, esc, isRest, isWork, key, modal, 
 import { A, S, ui } from './state.js';
 import { pn } from './sync.js';
 import { emblem } from './rank.js';
-import { giftCards, incomingCard } from './heute.js';
+import { giftCards } from './heute.js';
 import { dayIndex } from './daheim.js';
 import { relaxHomeCard } from './relax.js';
 import { picNow, picWaitBtn } from './einkauf.js';
@@ -49,15 +49,12 @@ function homeStats() {
   for (const e of work) { const c = e.chore && S.chores.find(x => x.id === e.chore); const k = c ? c.icon + ' ' + c.name : e.text; counts[k] = (counts[k] || 0) + 1; }
   const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]), top = ranked[0];
   const laundry = work.filter(e => /wäsche/i.test(e.text)).length;
-  return { total: work.length, rest: S.log.filter(isRest).length, earned: S.earned, laundry, top: top && top[1] >= 2 ? top : null, top5: ranked.filter(x => x[1] >= 2).slice(0, 5),
-    sent: S.log.filter(e => e.kind === 'delegate').reduce((a, e) => a + (e.n || parseInt(e.text) || 1), 0) };
+  return { total: work.length, rest: S.log.filter(isRest).length, earned: S.earned, laundry, top: top && top[1] >= 2 ? top : null, top5: ranked.filter(x => x[1] >= 2).slice(0, 5) };
 }
 // Home (rebuilt 2026-10-08, user: "few, important things – not a wall of numbers"): today at a glance.
 // Never: streaks, week-vs-week, comparing the two of you. The numbers live in Woche / Schätze.
 function homeLine(st) { // ONE sentence that fits right now (rotates by day among those that apply)
   const t = today(), wk = weekDays(monday(t)), out = [];
-  const took = S.sent.filter(x => (x.status === 'ok' || x.status === 'erledigt') && wk.includes(key(new Date(x.ts - 3 * 3600e3)))).length;
-  if (took) out.push(['💛', `${pn()} hat dir diese Woche ${took === 1 ? 'eine Aufgabe' : took + ' Aufgaben'} abgenommen.`, 'woche']);
   const pc = C.pageCost(S.book.pages), canBuy = S.stars >= Math.min(pc, C.STAGE_COST);
   if (canBuy) out.push(['⭐', `${S.stars} Sterne – genug für was Neues bei den Schätzen!`, 'schaetze']);
   else if (S.book.pages < C.BOOK_PAGES) out.push(['📖', `Noch ${pc - S.stars} ⭐ bis zur nächsten Seite im Buch.`, 'schaetze']);
@@ -70,7 +67,7 @@ function homeLine(st) { // ONE sentence that fits right now (rotates by day amon
 // time on Home. → keep (stays in the book), ← nö (gone for me, like hidden). Tap = read it. S.swiped {id: {v: 'yes'|'no'|null, ts}}
 // is merged per key (newer wins), so ↶ undo (v: null) survives a sync, unlike the union lists.
 export const nopes = () => Object.entries(S.swiped || {}).filter(([, x]) => x && x.v === 'no').map(([id]) => id);
-export const deck = () => vorratRecipes().filter(r => !r.dupOf && !(S.swiped || {})[r.id]?.v).map(r => fixRec({ ...r, vr: true }));
+export const deck = () => C.VFROZEN ? [] : vorratRecipes().filter(r => !r.dupOf && !(S.swiped || {})[r.id]?.v).map(r => fixRec({ ...r, vr: true }));
 export function swipeSet(id, v) {
   S.swiped = { ...(S.swiped || {}), [id]: { v, ts: Date.now() } }; ui.lastSwipe = v ? id : null;
   if (v) vrSeenAdd([id], true);
@@ -246,7 +243,7 @@ export function viewHome() {
   // 🏠 G40 (his pick "Today first"): Heute · Essen · Als Nächstes; the rest moved (Zeitung behind a link, the look back to Woche)
   const sch = scheinOn(t);   // 🟡 G32: her Gelber Schein day = the yellow card instead of the Heute block
   h += bubbles();   // 🫧 user 2026-11-28: the Instagram rings are the top of Home again, right under the greeting
-  h += partnerScheinLine() + incomingCard() + giftCards();
+  h += partnerScheinLine() + giftCards();
   const finished = dayDone(), all = heute.length + done.length, p = all ? done.length / all : 0, R = 34, U = 2 * Math.PI * R;
   const terms = todayTerms(), dueT = S.items.filter(i => !i.chore && i.due === t && i.where !== 'heute');
   const fixed = terms.map(b => `<div class="hh-fix">📅 <b>${esc(carDay(b.start) < t ? 'ganztags' : carTime(b.start))}</b> · ${esc(b.note || 'Termin')}</div>`).join('')

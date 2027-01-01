@@ -51,7 +51,7 @@ const SLOTS = [
   { k: 'f', ic: '🍳', t: 'Frühstück', ph: 'Frühstück eintragen', pick: 'ein Frühstück' },
   { k: 'b', ic: '🧁', t: 'Backen', ph: 'Was wird gebacken?', pick: 'was zum Backen' },
   { k: 'm', ic: '🍲', t: 'Hauptgericht', pick: 'ein Gericht' },
-  { k: 'r', ic: '🥡', t: 'Rest / Vorrat', ph: 'Reste oder aus dem Vorrat', pick: 'was aus dem Vorrat' },
+  C.VFROZEN ? { k: 'r', ic: '🥡', t: 'Reste', ph: 'Reste von gestern', pick: 'was Eingekauftes' } : { k: 'r', ic: '🥡', t: 'Rest / Vorrat', ph: 'Reste oder aus dem Vorrat', pick: 'was aus dem Vorrat' },   // 🧊 G54
 ];
 const slotOf = k => SLOTS.find(x => x.k === k) || SLOTS[2];
 export const slotFor = r => r.cat === 'fruehstueck' ? 'f' : isBake(r) ? 'b' : 'm';   // where "🗓️ Planen" on a recipe page puts it
@@ -107,7 +107,7 @@ function budgetCard(q) {
 function budgetModal(keep) {
   const q = planLive(), w = weekBudget(q), b = budget(), top = w.buy.slice().sort((x, y) => y.c - x.c).slice(0, 8);
   modal(`<div style="text-align:left"><h2 style="text-align:center">💶 Wochenbudget</h2>
-    <p class="muted" style="margin-top:0">Für die geplanten Gerichte der nächsten 7 Tage – nur was ihr dafür noch kaufen müsst (ganze Picnic-Packungen, was im Vorrat ist zählt nicht).</p>
+    <p class="muted" style="margin-top:0">Für die geplanten Gerichte der nächsten 7 Tage – nur was ihr dafür noch kaufen müsst (ganze Picnic-Packungen${C.VFROZEN ? '' : ', was im Vorrat ist zählt nicht'}).</p>
     <form class="add" data-f="wbset"><input id="wbin" name="t" inputmode="decimal" placeholder="z.B. 60" value="${b ? String(b / 100).replace('.', ',') : ''}" autocomplete="off" enterkeyhint="done"><span style="align-self:center;padding:0 6px">€</span><button class="btn blue" aria-label="Budget speichern">✓</button></form>
     <p style="margin:10px 0 4px">Geplant: <b>ca. ${euro(w.c)}</b>${b ? ` von ${euroR(b)}` : ''}</p>
     ${top.length ? `<ul class="wb-list">${top.map(x => `<li>${x.n > 1 ? x.n + '× ' : ''}${esc(x.t)} <span class="muted">${esc(x.e.u)}</span><b>${euro(x.c)}</b></li>`).join('')}</ul>` : ''}

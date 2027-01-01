@@ -1,11 +1,13 @@
 // The Kochbuch: recipes (book + Vorrat + archive), suggestions, plate check, the book's tabs/pages/rows, recipe page,
 // cooking mode (wake lock).
 import * as K from './cookbook.js';
+import * as C from './content.js';
 import * as Sh from './shop.js';
 import * as Nw from './naehr.js';
 import * as D from './data.js';
 import * as G from './geburtstag.js';
 import * as SN from './snacks.js';
+import * as HM from './handmund.js';   // 🤲 G55 Von der Hand in den Mund
 import * as PL from './plaetzchen.js';
 import * as Bk from './book.js';
 import { closeModal, esc, key, modal, shortDate, tags, today, uid } from './core.js';
@@ -50,7 +52,7 @@ export function allRecipes() {
   const mine = (S.myRecipes || []).filter(r => !r.del), ids = new Set(mine.map(r => r.id)), hidden = new Set([...(S.hiddenRecipes || []), ...nopes()]), free = r => !ids.has(r.id) && !hidden.has(r.id);
   return K.RECIPES.filter(free).map(tRec).concat(bookRecipes().filter(free).map(r => fixRec({ ...r, book: true })), mine.filter(r => !hidden.has(r.id)).map(r => fixRec({ ...r, own: true })),
     vorratRecipes().filter(r => free(r) && !r.dupOf).map(r => fixRec({ ...r, vr: true })), archRecipes().filter(r => free(r) && !r.dupOf).map(r => fixRec({ ...r, vr: true, arch: true })),
-    snBook() ? SN.RECIPES.filter(free).map(r => fixRec({ ...r })) : [], plBook() ? PL.RECIPES.filter(free).map(r => fixRec({ ...r })) : []);
+    snBook() ? SN.RECIPES.filter(free).map(r => fixRec({ ...r })) : [], plBook() ? PL.RECIPES.filter(free).map(r => fixRec({ ...r })) : [], HM.RECIPES.filter(free).map(r => fixRec({ ...r })));
 }
 // 🍪 the Plätzchen-Rush's twelve move into the book (🧁 Backen) once the plate is full or the tins closed (2027-01-07)
 const plBook = () => Date.now() >= PL.END || (S.events || []).some(e => e.id === PL.ID);
@@ -200,9 +202,23 @@ function sectionPage(k) {
 const ctxOf = html => [...new Set([...html.matchAll(/data-a="recipe" data-id="([^"]+)"/g)].map(m => m[1]))].join(',');
 const withCtx = html => `<div data-ctx="${esc(ctxOf(html))}">${html}</div>`;
 const stampRow = (r, html) => recipeRow({ ...r, badge: html });
-const CAT_SHORT = { haupt: '🍽️ Haupt', fruehstueck: '🍳 Frühstück', protein: '💪 Protein', salat: '🥗 Salat', dessert: '🍨 Dessert', backen: '🧁 Backen', snack: '🥜 Snacks', drink: '🍹 Drinks' };   // one row of chips in the book
+// 🧊 G54 (his pick 2027-01-01): Hello Nudel's middle stop while the Vorrat is frozen. Shopped = a cookbook recipe put on
+// the list AND sent off with Picnic (S.dishes[].sent, set when its items land in the Picnic cart). A dish leaves when it is
+// cooked, or when a newer Picnic order brings new dishes. Not yet sent = still "auf dem Wagen".
+export const shoppedDishes = () => { const rs = (S.dishes || []).map(x => ({ x, r: recipeById(x.id) })).filter(d => d.r);
+  const onL = t => (S.shop || []).some(y => !y.done && y.from === t);   // (old supermarket-era dishes with nothing left on the list don't show)
+  return { sent: rs.filter(d => d.x.sent).sort((a, b) => b.x.sent - a.x.sent).map(d => d.r), cart: rs.filter(d => !d.x.sent && onL(d.r.title)).map(d => d.r) }; };
+export function viewGekauft() {
+  const { sent, cart } = shoppedDishes();
+  let h = `<div class="sec-head plain"><h2>Eingekauft für</h2></div>`;
+  if (!sent.length && !cart.length) return h + `<div class="card"><p style="margin:0">Noch nichts bestellt.</p><p class="muted">Im 📖 Kochbuch ein Rezept öffnen → 🛒 auf die Liste → mit Picnic bestellen. Dann steht das Gericht hier.</p></div>`;
+  if (sent.length) h += sent.map(r => stampRow(r, `<span class="rstamp shop">🧺 bestellt</span>`)).join('');
+  if (cart.length) h += `<div class="sec-title" style="margin-top:14px">Noch auf dem Wagen</div>` + cart.map(r => stampRow(r, `<span class="rstamp">🛒 auf der Liste</span>`)).join('');
+  return h;
+}
+const CAT_SHORT = { handmund: '🤲 Hand in den Mund', haupt: '🍽️ Haupt', fruehstueck: '🍳 Frühstück', protein: '💪 Protein', salat: '🥗 Salat', dessert: '🍨 Dessert', backen: '🧁 Backen', snack: '🥜 Snacks', drink: '🍹 Drinks' };   // one row of chips in the book
 // 💪 High Protein (Julia 2026-10-30): a TAG on any category ('protein' in r.tags), but its own chip in the book, after Frühstück
-const BOOK_CATS = K.CATS.slice(0, 2).concat([['protein', '💪 High Protein']], K.CATS.slice(2));
+const BOOK_CATS = [[HM.TAG, '🤲 Von der Hand in den Mund']].concat(K.CATS.slice(0, 2), [['protein', '💪 High Protein']], K.CATS.slice(2));   // 🤲 G55 first: the lazy big batches
 // .5 (user): calculated from the Nährwerte (Nw.highProtein: ≥ 25 g and ≥ 20 % of the kcal); the hand-set tag still counts on top
 export const protTag = r => (r.tags || []).includes('protein');
 const isProtein = r => protTag(r) || Nw.highProtein(Nw.nutrition(r));
@@ -217,17 +233,17 @@ export const seasonTag = r => { const x = seasonOf(r); return x ? ` <span class=
 // 👅 taste profile (user 2026-10-18: easier to decide while swiping): r.taste = 3 words, r.hot = 0–3 🌶️
 export const flavor = r => (r.taste && r.taste.length) || r.hot ? `<span class="flavor">👅 ${(r.taste || []).map(esc).join(' · ')}${r.hot ? ` <span class="hot" title="scharf">${'🌶️'.repeat(Math.min(3, r.hot))}</span>` : ''}</span>` : '';
 export const isBake = r => r.cat === 'backen' || (r.tags || []).includes('backen') || (r.cat === 'dessert' && BAKE_RX.test(r.title || ''));
-const inCat = (r, k) => k === 'backen' ? isBake(r) : k === 'protein' ? isProtein(r) : r.cat === k;
+const inCat = (r, k) => k === HM.TAG ? (r.tags || []).includes(HM.TAG) : k === 'backen' ? isBake(r) : k === 'protein' ? isProtein(r) : r.cat === k;
 function viewJetzt() {   // per category: shopped for → all at home → only 1–2 things missing
   const cn = cookableNow(), dish = new Set((S.dishes || []).map(x => x.id)), home = new Set(cn.all.map(r => r.id));
   const by = cat => {
-    const shop = (S.dishes || []).map(x => recipeById(x.id)).filter(r => r && inCat(r, cat) && !isCodex(r));
-    return shop.map(r => stampRow(r, `<span class="rstamp shop">🛒 eingekauft</span>`))
+    const shop = (C.VFROZEN ? shoppedDishes().sent : (S.dishes || []).map(x => recipeById(x.id))).filter(r => r && inCat(r, cat) && !isCodex(r));   // 🧊 G54: only what went off with Picnic
+    return shop.map(r => stampRow(r, C.VFROZEN ? `<span class="rstamp shop">🧺 bestellt</span>` : `<span class="rstamp shop">🛒 eingekauft</span>`))
       .concat(cn.all.filter(r => inCat(r, cat) && !dish.has(r.id) && !isCodex(r)).map(r => stampRow(r, `<span class="rstamp home">✅ alles daheim</span>`)))
       .concat(cn.almost.filter(r => inCat(r, cat) && !dish.has(r.id) && !home.has(r.id) && !isCodex(r)).map(recipeRow));
   };
   const counts = Object.fromEntries(BOOK_CATS.map(([k]) => [k, by(k).length]));
-  if (!Object.values(counts).some(Boolean)) return `<div class="card"><p style="margin:0">Gerade passt nichts zu dem, was daheim ist.</p><p class="muted">Schau oben unter <b>🧊 Vorrat</b>, ob alles stimmt – oder such dir unter <b>Stöbern</b> was für den nächsten Einkauf aus.</p></div>`;
+  if (!Object.values(counts).some(Boolean)) return C.VFROZEN ? `<div class="card"><p style="margin:0">Gerade ist nichts eingekauft.</p><p class="muted">Such dir unter <b>Stöbern</b> was aus – 🛒 auf die Liste, mit Picnic bestellen.</p></div>` : `<div class="card"><p style="margin:0">Gerade passt nichts zu dem, was daheim ist.</p><p class="muted">Schau oben unter <b>🧊 Vorrat</b>, ob alles stimmt – oder such dir unter <b>Stöbern</b> was für den nächsten Einkauf aus.</p></div>`;
   const cat = counts[ui.kcat] ? ui.kcat : BOOK_CATS.find(([k]) => counts[k])[0];
   const rows = by(cat).join('');
   return `<div class="chips ccats">${BOOK_CATS.map(([k, l]) => `<button class="chip ${cat === k ? 'on' : ''}" data-a="kcat" data-v="${k}" ${counts[k] ? '' : 'disabled'}>${CAT_SHORT[k] || l} <span class="cnt">${counts[k]}</span></button>`).join('')}</div>`

@@ -250,11 +250,6 @@ export const FORMS = {
   },
   ingextra(t) { ui.ingExtra = (ui.ingExtra || []).concat(t.split(',').map(x => x.trim()).filter(Boolean)); render(); const i = document.querySelector('form[data-f="ingextra"] input'); if (i) i.focus(); },
   shopadd(t) { ui.shopTo = shopMine() ? 'me' : ''; try { t.split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const a = splitAmount(x); addToShop(a.name, a.qty, a.qty ? '' : '', null); }); } finally { ui.shopTo = ''; } commit(); shopModal(null, true); const i = document.querySelector('form[data-f="shopadd"] input'); if (i) i.focus(); },
-  decline(t, form) {
-    const id = form.dataset.id, x = S.incoming.find(y => y.id === id); if (!x) return;
-    S.answered[id] = { status: 'nein', reason: t, ts: Date.now() }; S.incoming = S.incoming.filter(y => y !== x); ui.declining = null;
-    commit(true); toast('Okay – ' + pn() + ' bekommt sie mit deiner Begründung zurück.');
-  },
   addplan(t, form) { const it = { id: uid(), text: t, where: 'liste', created: Date.now(), pile: 'woche', pileTs: Date.now(), ...dueOf(form) }; S.items.push(it); ui.picks.add(it.id); commit(); askNew(it.id); },   // 🏷️ G43: the big flag card
   addtoday(t, form) { const it = { id: uid(), text: t, where: 'heute', created: Date.now(), pile: 'woche', pileTs: Date.now(), ...dueOf(form) }; S.items.push(it); S.today.planned = true; commit(); askNew(it.id); },
   vorratadd(t) { S.vorratAdd = (S.vorratAdd || []).concat(t.split(',').map(x => x.trim()).filter(Boolean).map(x => { const a = splitAmount(x); return { id: uid(), text: a.name, qty: a.qty, src: 'hand', ts: Date.now(), by: D.me() }; })); commit(true); },

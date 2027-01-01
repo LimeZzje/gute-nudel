@@ -107,8 +107,14 @@ export const COMBO_REWARD_STARS = 2;
 export const DAY_BUDGET = 3;
 // 🍼 G53 (his pick 2026-12-26): all routines rest on both phones until this day (the every-day tap buttons stay).
 // From then on everything restarts fresh: "alle N Tage" counts as done the day before, nothing is overdue.
-export const RPAUSE_TO = '2027-03-01';
-export const RPAUSE_LABEL = '🍼 Pause bis März';
+// G54 (his pick 2027-01-01): the pause is open-ended now. To restart, set a real date again.
+export const RPAUSE_TO = '9999-12-31';
+export const RPAUSE_LABEL = '🍼 Routinen pausiert';
+// 🧊 G54 (his pick 2027-01-01): the Vorrat is FROZEN, open-ended. Keeping it accurate was a pain. The stored data stays
+// untouched, but nothing goes in anymore (Picnic, "Alles eingekauft") and everything that READS it is hidden, not
+// frozen: a stale "alles da" is worse than nothing. Hello Nudel's middle stop shows "Eingekauft für" (dishes shopped with
+// Picnic) instead. false = everything is back as before.
+export const VFROZEN = true;
 export const ROUTINE_CAP = DAY_BUDGET;   // (G30's name, kept for old callers)
 export const SIZE_W = { k: 0.5, n: 1, g: 2, v: 3 };
 // 🧺 G36 the app builds the day: about DAY_LINES lines (routines + to-dos); to-dos between TODO_MIN and TODO_MAX

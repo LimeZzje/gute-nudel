@@ -9,7 +9,7 @@ import { scheinOn } from './core.js';
 import { giftCards } from './heute.js';
 import { viewRelax } from './relax.js';
 import { picNow, shopBody } from './einkauf.js';
-import { cookableNow, viewCook, viewDaheim } from './kochbuch.js';
+import { cookableNow, shoppedDishes, viewCook, viewDaheim, viewGekauft } from './kochbuch.js';
 import { viewTermine } from './termine.js';
 import { viewHello } from './events.js';
 import { bzCard, leaving } from './babyzeit.js';
@@ -27,10 +27,11 @@ function questCard(q, active) {
 // One ui.qtab for both tabs; which tab a chip belongs to follows from the chip (tabOfQ), so old links like
 // {tab: 'ruhe', qtab: 'kochbuch'} still land right. Each tab remembers its last chip (ui.lastQ; Hello Nudel also across starts).
 const QTABS = [['haushalt', '🔁 Routinen'], ['relax', '🛋️ Entspannen'], ['termine', '📅 Termine']];
-export const HN_STOPS = ['einkauf', 'vorrat', 'kochbuch'];
-export const tabOfQ = q => HN_STOPS.includes(q) ? 'hello' : 'ruhe';
+export const HN_STOPS = C.VFROZEN ? ['einkauf', 'gekauft', 'kochbuch'] : ['einkauf', 'vorrat', 'kochbuch'];   // 🧊 G54: frozen Vorrat → "Eingekauft für"
+export const hnFix = q => C.VFROZEN && q === 'vorrat' ? 'gekauft' : !C.VFROZEN && q === 'gekauft' ? 'vorrat' : q;
+export const tabOfQ = q => HN_STOPS.includes(hnFix(q)) ? 'hello' : 'ruhe';
 export const inQ = q => (ui.tab === 'ruhe' || ui.tab === 'hello') && ui.qtab === q;
-export const hnLast = () => { try { const q = localStorage.getItem('gn_hq'); return HN_STOPS.includes(q) ? q : 'einkauf'; } catch (e) { return 'einkauf'; } };
+export const hnLast = () => { try { const q = hnFix(localStorage.getItem('gn_hq')); return HN_STOPS.includes(q) ? q : 'einkauf'; } catch (e) { return 'einkauf'; } };
 export function viewRuhe() {
   if (!QTABS.some(([k]) => k === ui.qtab)) ui.qtab = 'haushalt';
   const h = `<div class="chips qtabs dtabs" role="tablist">${QTABS.map(([k, l]) => { const [ic, w] = l.split(' '); return `<button class="chip ${ui.qtab === k ? 'on' : ''}" role="tab" aria-selected="${ui.qtab === k}" data-a="qtab" data-v="${k}"><span class="qi">${ic}</span> ${w}</button>`; }).join('')}</div>`;
@@ -47,11 +48,12 @@ export function viewRuhe() {
 // (the van drives only while a delivery is on its way) and never with reduced motion.
 function hnStops() {
   const L = shopList(false), open = L.filter(x => !x.done).length, inCart = L.filter(x => !x.done && x.pic).length;   // (the shared list; 🙋 his own one lives in its tab)
-  const fresh = (S.vorratAdd || []).filter(x => x && x.pic && Date.now() - (x.ts || 0) < 864e5).length;
-  const cook = cookableNow().all.length, pn0 = picNow(), n = pn0 && new Date(pn0.start);
+  const fresh = C.VFROZEN ? 0 : (S.vorratAdd || []).filter(x => x && x.pic && Date.now() - (x.ts || 0) < 864e5).length;
+  const cook = C.VFROZEN ? 0 : cookableNow().all.length, sd = C.VFROZEN ? shoppedDishes().sent.length : 0, pn0 = picNow(), n = pn0 && new Date(pn0.start);
   return {
     einkauf: ['🛒', 'Einkaufs\u00ADwagen', open - inCart ? `${open - inCart} drauf` : inCart ? `🧺 ${inCart} bei Picnic` : 'leer'],   // only what is still to buy yourself
     vorrat: ['🧊', 'Vorrat', fresh ? `+${fresh} neu da` : `${vorratGroups().length} Sachen`],
+    gekauft: ['🍽️', 'Eingekauft für', sd ? `${sd} ${sd === 1 ? 'Gericht' : 'Gerichte'}` : 'nichts'],
     kochbuch: ['📖', 'Kochbuch', cook ? `${cook} kochbar` : 'stöbern'],
     van: n && !isNaN(n) ? n.toLocaleDateString('de-DE', { weekday: 'short' }) + ' ' + n.getHours() + ' Uhr' : '',
   };
@@ -61,17 +63,18 @@ function hnLoop(deliv = true) {
     return `<button class="hl-stop${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-a="qtab" data-v="${k}"><span class="hl-i" aria-hidden="true">${ic}</span><b>${l}</b><small>${esc(sub)}</small></button>`; };
   const arrow = van => `<span class="hl-ar${van ? ' van' : ''}" aria-hidden="true"><i></i>${van ? '<em>🚚</em>' : ''}</span>`;
   return `<div class="hnloop" role="tablist" aria-label="Hello Nudel">
-    <div class="hl-row">${stop('einkauf')}${arrow(!!st.van)}${stop('vorrat')}${arrow()}${stop('kochbuch')}</div>
+    <div class="hl-row">${stop('einkauf')}${arrow(!!st.van)}${stop(HN_STOPS[1])}${arrow()}${stop('kochbuch')}</div>
     <div class="hl-back" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M88 0 Q88 8 80 8 L20 8 Q12 8 12 2" /><path class="hl-tip" d="M9.5 4 L12 0.5 L14.5 4" /></svg><span>aufgebraucht? wieder auf den Wagen</span></div></div>
-    ${st.van && deliv ? `<button class="hl-deliv" data-a="picdeliv"><span class="hl-dv" aria-hidden="true">🚚</span><span>Picnic kommt <b>${esc(st.van)}</b><br><small>danach landet alles von selbst im Vorrat</small></span><span class="hc-go">›</span></button>` : ''}`;
+    ${st.van && deliv ? `<button class="hl-deliv" data-a="picdeliv"><span class="hl-dv" aria-hidden="true">🚚</span><span>Picnic kommt <b>${esc(st.van)}</b><br><small>${C.VFROZEN ? 'dann wird gekocht' : 'danach landet alles von selbst im Vorrat'}</small></span><span class="hc-go">›</span></button>` : ''}`;
 }
 export function viewHN() {
   if (ui.sub === 'hello') return viewHello();
   if (ui.sub === 'cook') { ui.sub = null; ui.qtab = 'kochbuch'; }   // old way in: the cookbook was a sub-page
-  if (!HN_STOPS.includes(ui.qtab)) ui.qtab = hnLast();
+  ui.qtab = hnFix(ui.qtab); if (!HN_STOPS.includes(ui.qtab)) ui.qtab = hnLast();
   if (ui.qtab === 'kochbuch' && ui.rid && ui.cstep != null) return viewCook();   // cooking mode: full page, no strip
   const h = hnLoop(ui.qtab !== 'kochbuch');   // the delivery note stays out of the book's way
   if (ui.qtab === 'einkauf') return h + `<div class="card shoptab">${shopBody(null, true)}</div>`;
+  if (ui.qtab === 'gekauft') return h + viewGekauft();
   if (ui.qtab === 'vorrat') return h + `<div class="sec-head plain"><h2>Was ist daheim?</h2>${Bk.sectionArt('daheim')}</div>` + viewDaheim();
   return h + viewCook();   // (🧭 the Entdecker card already sits on the Kochbuch's Kochen page)
 }

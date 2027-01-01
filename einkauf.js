@@ -177,10 +177,10 @@ export const picQty = a => {
 // vorrat.names) knows EVERY product (Picnic's name, or the list/remembered name). Anything new → the whole delivery waits in
 // S.picWait (in the post, so tools/rezepte.py sees it); the next Claude session names the new ones, then picRetry() moves it in.
 // "Jetzt selbst eintragen" (force) = the old way, raw Picnic names (wrong names frustrated Julia, so it's only the fallback).
-const picHad = id => [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || [])].some(x => x && x.pic === id);
+const picHad = id => [...(S.vorratAdd || []), ...((S.partnerVorrat || {}).add || [])].some(x => x && x.pic === id) || (C.VFROZEN && (S.picCheered || []).includes(id));   // 🧊 G54: frozen deliveries leave no Vorrat trace
 const picKnown = () => { const nm = (S.claudeVorrat || {}).names || {}; return t => t && nm[nkey(t)] ? t : ''; };
 export const picUnknown = w => { const hit = picKnown(); return (w.items || []).filter(a => !hit(a.name) && !hit(a.alt)); };
-export const picWaits = () => [...(S.picWait || []), ...(S.partnerPicWait || []).filter(w => !(S.picWait || []).some(o => o.id === w.id))].filter(w => !picHad(w.id));
+export const picWaits = () => C.VFROZEN ? [] : [...(S.picWait || []), ...(S.partnerPicWait || []).filter(w => !(S.picWait || []).some(o => o.id === w.id))].filter(w => !picHad(w.id));
 export function picRetry(force) {   // true = something changed
   let ch = false;
   for (const w of force ? picWaits() : [...(S.picWait || [])]) {
@@ -200,6 +200,15 @@ function picArrived(d, items, force) {
     a.alt = name !== a.name ? name : undefined;   // her word for it also counts as known (rezepte.py shows it to Claude)
     return { id: uid(), text: known || name, qty: picQty(a), ...(sh && sh.from ? { from: sh.from } : {}), ts: Date.now(), by: D.me(), pic: d.id, pb, src: sh && sh.from ? 'rezept' : sh && sh.src === 'vorrat' ? 'vorrat' : 'picnic' };   // from = 🔒 bought for that recipe   // pb: this batch (G28: two of his devices)
   });
+  if (C.VFROZEN) {   // 🧊 G54: a delivery only clears the list now, nothing goes into the Vorrat, nothing waits for Claude
+    const at2 = Date.parse(d.at) || Date.now(); let miss = 0;
+    S.shop.forEach(x => { if (!gone.has(x.id) && x.pic && x.pic.ts < at2 && !!x.me === mineOn()) { delete x.pic; miss++; } });
+    S.shop = S.shop.filter(x => !gone.has(x.id));
+    S.picWait = (S.picWait || []).filter(x => x.id !== d.id);
+    if (add.length) { confetti(50); toast('📦 Picnic war da – ' + add.length + (add.length === 1 ? ' Sache' : ' Sachen') + (miss ? ` · ${miss} kam${miss === 1 ? '' : 'en'} nicht` : '')); }
+    S.picCheered = [...new Set([...(S.picCheered || []), d.id])];
+    return true;
+  }
   if (unk && !force) {
     const old = (S.picWait || []).find(w => w.id === d.id), w = { id: d.id, at: d.at || null, ts: old ? old.ts : Date.now(), items: items.map(({ id, name, unit, n, alt }) => ({ id, name, unit, n, ...(alt ? { alt } : {}) })) };
     if (old && JSON.stringify(old) === JSON.stringify(w)) return false;
@@ -251,7 +260,7 @@ export function picDelivModal() {
   modal(`<div style="text-align:center"><p style="font-size:44px;margin:4px 0">🚚</p><h2>${own ? 'Dein Picnic kommt' : 'Picnic kommt'}</h2>
     <p><b>${esc(picWhen(n.start, n.end))} Uhr</b></p>
     ${n.eta && n.eta.start ? `<p class="muted">Gerade geschätzt: ${esc(picWhen(n.eta.start, n.eta.end).split(', ')[1] || '')} Uhr</p>` : ''}
-    <p class="muted">Wenn Picnic da war, kommt alles von selbst in den Vorrat${inCart ? ` – und die ${inCart} 🧺 Sachen von der Einkaufsliste werden abgehakt` : ''}.</p>
+    <p class="muted">${C.VFROZEN ? (inCart ? `Wenn Picnic da war, werden die ${inCart} 🧺 Sachen von der Einkaufsliste abgehakt.` : '') : `Wenn Picnic da war, kommt alles von selbst in den Vorrat${inCart ? ` – und die ${inCart} 🧺 Sachen von der Einkaufsliste werden abgehakt` : ''}.`}</p>
     <button class="btn green wide" data-a="picapp">📱 Picnic-App öffnen</button><div class="row"><button class="btn soft" data-a="close">Schön</button></div></div>`);
 }
 // opens the installed Picnic app (Android: intent with the app's own app.picnic:// links, Play Store if missing; iPhone: the scheme).
@@ -290,7 +299,7 @@ export function picModal() {
       ${P.sum ? `<p class="muted" style="text-align:center;margin-top:0">Dazugekommen: ca. ${euro(P.sum)}</p>` : ''}
       ${(P.bad || []).length ? `<p class="hint" style="color:var(--danger)">⚠️ Nicht im Warenkorb gelandet: ${esc(P.bad.join(', '))}</p>` : ''}
       ${(P.nf || []).length ? `<p class="hint">🏪 Gibt’s nicht bei Picnic, bleibt auf der Liste: ${esc(P.nf.join(', '))}</p>` : ''}
-      <p class="muted" style="text-align:center">Öffne die Picnic-App, schau drüber, such dir einen Liefertermin aus – fertig. Wenn die Lieferung da ist, kommt alles von selbst in den Vorrat.</p>
+      <p class="muted" style="text-align:center">Öffne die Picnic-App, schau drüber, such dir einen Liefertermin aus – fertig.${C.VFROZEN ? '' : ' Wenn die Lieferung da ist, kommt alles von selbst in den Vorrat.'}</p>
       ${P.msg ? `<p class="hint" style="color:var(--danger)">${esc(P.msg)}</p>` : ''}
       <button class="btn green wide" data-a="picapp" style="margin-top:6px">📱 Picnic-App öffnen</button>
       <div class="row"><button class="btn soft" data-a="close">Später</button></div>`;
@@ -400,7 +409,7 @@ export function shopBody(item, inTab) {
       return `<div class="shopsec picsec${ui.picOpen ? ' open' : ''}"><button class="sechead picsec-h" data-a="picsec" aria-expanded="${!!ui.picOpen}"><span>🧺 Kommt mit Picnic <span class="muted">(${pl.length})</span></span><span class="muted">${ui.picOpen ? 'zuklappen ▴' : 'anzeigen ▾'}</span></button>${ui.picOpen ? order.map(sec => { const xs = pl.filter(x => secOf(x) === sec); if (!xs.length) return ''; const [ic, l] = Sh.SECTIONS[sec];   // same aisles inside (user)
         return `<div class="sechead picsub"><span>${ic} ${l} <span class="muted">(${xs.length})</span></span></div>${xs.map(row).join('')}`; }).join('') : ''}</div>`; })()}
     ${done.length ? `<div class="shopsec"><div class="sechead"><span>✓ Im Wagen <span class="muted">(${done.length})</span></span></div>${done.map(row).join('')}</div>` : ''}</div>
-    ${!item && done.length ? `<button class="btn green wide alldone" data-a="shopdoneask">✅ Fertig eingekauft – ${done.length} ${done.length === 1 ? 'Sache' : 'Sachen'} in den Vorrat</button>` : ''}
+    ${!item && done.length ? `<button class="btn green wide alldone" data-a="shopdoneask">✅ Fertig eingekauft – ${done.length} ${done.length === 1 ? 'Sache' : 'Sachen'}${C.VFROZEN ? '' : ' in den Vorrat'}</button>` : ''}
     ${item ? '' : `<form class="add" data-f="shopadd"><input name="t" placeholder="Was fehlt? (Komma = mehrere)" autocomplete="off" enterkeyhint="done"><button class="btn blue" aria-label="Hinzufügen">+</button></form>`}
     ${!item && open.length && hnUnwrapped() && (!mineOn() || me) ? (() => { const todo = open.filter(x => !x.pic).length, inCart = open.length - todo;   // (what's in the cart already doesn't count, user 2026-10-20)
       return todo ? `<button class="btn soft wide" data-a="picnic" style="margin-top:8px">🧺 Bei Picnic bestellen (${todo})</button>${inCart ? `<p class="hint" style="text-align:center;margin-top:4px">${inCart} ${inCart === 1 ? 'liegt' : 'liegen'} schon im Picnic-Warenkorb</p>` : ''}`

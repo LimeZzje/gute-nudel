@@ -63,7 +63,7 @@ export const TRICKS = [
   { id: 'W2', r: 'W', t: 'Jeder Gang runter ist auch ein Gang hoch', x: 'Nasse Wäsche in den Trockner, neue Maschine an, fertige Wäsche mit nach oben. Nie nur für eine Sache gehen.' },
   { id: 'W3', r: 'W', t: 'Handy-Wecker auf die Laufzeit', x: 'Kein Nachschauen, ob sie schon fertig ist.' },
   { id: 'W4', r: 'W', t: 'Im Keller falten, noch warm aus dem Trockner', x: 'Glatt gestrichen statt gebügelt, sortiert in die Zimmer-Körbe.' },
-  { id: 'W5', r: 'W', t: 'Der Treppen-Gang ist abgebbar', x: 'Sortieren und Falten macht eine Person, Tragen übernimmt Hase (über „Abgeben“ in der App).' },
+  { id: 'W5', r: 'W', t: 'Der Treppen-Gang ist abgebbar', x: 'Sortieren und Falten macht eine Person, Tragen übernimmt Hase.' },
   { id: 'W6', r: 'W', t: 'Kleiner Sammler für „noch tragbar“', x: 'Was nur einmal an war, kommt nicht in die Wäsche.' },
   { id: 'B1', r: 'B', t: 'Erst alles einsprühen, dann reihum', x: 'Waschbecken, Armaturen, Dusche, WC einsprühen. Spiegel putzen, dann in derselben Reihenfolge abwischen. Nicht schrubben.' },
   { id: 'B2', r: 'B', t: 'Nach dem Duschen abziehen', x: 'Wände und Tür, 30 Sekunden. Der Kalk kommt gar nicht erst.' },

@@ -153,6 +153,20 @@ const FOOD = [
   // --- nuts, seeds ---
   ['nuss|nusse|walnuss|walnusse|haselnuss|haselnusse|mandel|mandeln|mandelblattchen|erdnusse|cashews|pinienkerne|kerne|cashewkerne|pistazie|pistazien|pekannuss|pekannusse', 640, 58, 8, 18, { el: 10, hand: 30, stk: 4 }],
   ['sesam|sesamsamen|chiasamen|leinsamen|mohn|gemahlener mohn', 550, 45, 10, 20, { el: 10, tl: 3 }],
+  // 🤲 Von der Hand in den Mund (2027-01-01): convenience products
+  ['suppengemuse|wokgemuse|grillgemuse|pfannengemuse|gemusemischung|ofengemuse|rahmgemuse', 35, 0.4, 5, 2, { pck: 750, beutel: 750 }],
+  ['express reis|expressreis|reis vorgegart', 150, 2, 31, 3, { beutel: 250, pck: 250 }],
+  ['tortilla|tortillas|wrap|wraps|tortilla wraps', 300, 7, 50, 8, { stk: 62, pck: 370 }],
+  ['fladenbrot|naan|pita', 260, 1.5, 52, 9, { stk: 400 }],
+  ['seelachs|seelachsfilet|kabeljau|fischfilet|alaska seelachs', 80, 0.8, 0, 18, { stk: 125, pck: 400 }],
+  ['susskartoffel|susskartoffeln', 86, 0.1, 20, 1.6, { stk: 300 }],
+  ['orzo|kritharaki', 355, 1.5, 71, 12, { pck: 500 }],
+  ['gyros', 180, 11, 2, 19, { pck: 500 }],
+  ['tzatziki', 110, 9, 4, 4, { becher: 200, el: 20 }],
+  ['salsa|salsa dip', 40, 0.3, 8, 1.5, { glas: 300, el: 20 }],
+  ['bbq sosse|barbecue sosse|barbecuesosse|bbq', 150, 0.5, 35, 1, { el: 15, tl: 5 }],
+  ['schmelzkase', 250, 20, 5, 13, { pck: 200, el: 20 }],
+  ['krautsalat', 60, 2.5, 8, 1, { pck: 250, becher: 250 }],
   // --- drinks ---
   ['saft|apfelsaft|orangensaft|ananassaft|traubensaft|nektar|johannisbeer nektar', 46, 0.1, 11, 0.4, { glas: 200 }],
   ['ginger ale|limo|cola', 40, 0, 10, 0, { glas: 200 }],

@@ -17,8 +17,6 @@ export function weekStats(mon) {
     pages: log.filter(e => e.kind === 'unlock' && e.what === 'page').length,
     stages: log.filter(e => e.kind === 'unlock' && e.what === 'stage').length,
     treats: log.filter(e => e.kind === 'reward').length,
-    // handed-over tasks (older entries have no n: "3 Aufgaben an … abgegeben")
-    sent: log.filter(e => e.kind === 'delegate').reduce((a, e) => a + (e.n || parseInt(e.text) || 1), 0),
     moods: log.filter(e => e.mood),
   };
 }
@@ -34,7 +32,7 @@ function moodByTask(log) {
 export function viewWoche() {
   const mon = monday(today()), w = weekStats(mon), max = Math.max(1, ...w.per.map(p => p.work + p.rest));
   let h = `<button class="card wide rankwrap" data-a="rank">${rankCard(false)}</button><div class="sec-title" style="margin-top:6px">Diese Woche</div>
-    <div class="stat-row"><button class="stat" data-a="weeklog" data-k="work" data-w="${mon}"><b>${w.work}</b><span>erledigt ›</span></button><button class="stat" data-a="weeklog" data-k="rest" data-w="${mon}"><b>${w.rest}</b><span>entspannt ›</span></button><button class="stat" data-a="weeksent" data-w="${mon}"><b>${w.sent}</b><span>abgegeben ›</span></button><div class="stat"><b>${w.stars}</b><span>Sterne</span></div></div>
+    <div class="stat-row"><button class="stat" data-a="weeklog" data-k="work" data-w="${mon}"><b>${w.work}</b><span>erledigt ›</span></button><button class="stat" data-a="weeklog" data-k="rest" data-w="${mon}"><b>${w.rest}</b><span>entspannt ›</span></button><div class="stat"><b>${w.stars}</b><span>Sterne</span></div></div>
     <div class="card" style="margin-top:14px"><div class="weekbars">${w.per.map(p => `<div><i style="height:${p.work / max * 100}%"></i>${p.rest ? `<i class="rest" style="height:${p.rest / max * 100}%"></i>` : ''}${C.DAYSHORT[parse(p.d).getDay()]}</div>`).join('')}</div>
     <p class="muted" style="text-align:center;margin:6px 0 0"><span style="color:var(--accent)">■</span> erledigt &nbsp; <span style="color:#7b62b8">■</span> entspannt</p></div>
     <button class="btn wide" data-a="story" data-w="${mon}">✨ Wochenrückblick ansehen</button>`;
@@ -44,7 +42,7 @@ export function viewWoche() {
       <div class="moodweek">${w.per.map(p => { const m = w.moods.filter(e => e.day === p.d).map(e => e.mood); return `<div><b>${m.length ? moodFace(avg(m)) : '·'}</b><span>${C.DAYSHORT[parse(p.d).getDay()]}</span></div>`; }).join('')}</div>
       <p class="muted" style="text-align:center;margin:8px 0 0">Diese Woche im Schnitt: ${moodFace(avg(w.moods.map(e => e.mood)))} ${C.MOOD_WORDS[Math.round(avg(w.moods.map(e => e.mood))) - 1]} · ${w.moods.length} Bewertungen</p>
       ${t.best.length ? `<p style="margin:12px 0 4px"><b>Fühlt sich gut an</b></p><ul class="list-plain">${t.best.map(x => `<li><span>${esc(x.text)}</span><span>${moodFace(x.v)}</span></li>`).join('')}</ul>` : ''}
-      ${t.hard.length ? `<p style="margin:12px 0 4px"><b>Zieht Energie</b> <span class="muted">– vielleicht mal an ${esc(pn())} abgeben?</span></p><ul class="list-plain">${t.hard.map(x => `<li><span>${esc(x.text)}</span><span>${moodFace(x.v)}</span></li>`).join('')}</ul>` : ''}
+      ${t.hard.length ? `<p style="margin:12px 0 4px"><b>Zieht Energie</b></p><ul class="list-plain">${t.hard.map(x => `<li><span>${esc(x.text)}</span><span>${moodFace(x.v)}</span></li>`).join('')}</ul>` : ''}
       <p class="hint">Die letzten 4 Wochen, ab 2 Bewertungen pro Aufgabe.</p></div>`;
   }
   const past = [];

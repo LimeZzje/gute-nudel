@@ -11,9 +11,9 @@ import { A, S, setS, ui } from './state.js';
 import { consumeFor, fmtQty, parseQty, postObj, shopSnapNow, splitAmount, syncPost, vorrat, vorratGroups } from './sync.js';
 import { emblem, rankModal } from './rank.js';
 import { choreDone, choreDue, rollover, scheduleChores } from './chores.js';
-import { checkEvening, incomingCard, viewHeute, viewListe } from './heute.js';
+import { checkEvening, viewHeute, viewListe } from './heute.js';
 import { weekCount } from './piles.js';
-import { HN_STOPS, hnLast, inQ, tabOfQ, viewHN, viewRuhe } from './daheim.js';
+import { HN_STOPS, hnFix, hnLast, inQ, tabOfQ, viewHN, viewRuhe } from './daheim.js';
 import { hydratePhotos, viewSchaetze } from './schaetze.js';
 import { viewWoche } from './woche.js';
 import { applyRestore, settings } from './settings.js';
@@ -40,8 +40,6 @@ export function renderTop() {
   c.className = st === 'ok' ? 'ok' : st === 'wait' ? 'wait' : st === 'bad' ? 'bad' : '';
   c.title = { ok: 'Gesichert', wait: 'Wird gleich gesichert', bad: 'Sicherung hat nicht geklappt', none: 'Sicherung nicht eingerichtet' }[st] || '';
   document.querySelectorAll('nav#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  $('#tabs [data-tab="heute"]').classList.toggle('dot', S.incoming.length > 0);
-  $('#tabs [data-tab="home"]').classList.toggle('dot', S.incoming.length > 0 && ui.tab !== 'home');
 }
 
 
@@ -49,13 +47,13 @@ export function renderTop() {
 const HTABS = [['heute', '📝 Heute'], ['liste', '📋 Meine Liste'], ['sprint', '🏃 Sprint']];   // 🏃 his ask 2026-11-28: Sprint as its own tab
 function viewHeuteTab() {
   const n = weekCount();   // 📚 G35: the chip counts only Diese Woche
-  return `<div class="chips qtabs three">${HTABS.map(([k, l]) => `<button class="chip ${ui.htab === k ? 'on' : ''}" data-a="htab" data-v="${k}">${l}${k === 'liste' && n ? ' <span class="cnt">' + n + '</span>' : ''}</button>`).join('')}</div>` + incomingCard() + (ui.htab === 'liste' ? viewListe() : ui.htab === 'sprint' ? (ui.spOpen ? viewSprint(false) : viewFs(false)) : viewHeute());
+  return `<div class="chips qtabs three">${HTABS.map(([k, l]) => `<button class="chip ${ui.htab === k ? 'on' : ''}" data-a="htab" data-v="${k}">${l}${k === 'liste' && n ? ' <span class="cnt">' + n + '</span>' : ''}</button>`).join('')}</div>` + (ui.htab === 'liste' ? viewListe() : ui.htab === 'sprint' ? (ui.spOpen ? viewSprint(false) : viewFs(false)) : viewHeute());
 }
 const VIEWS = { home: viewHome, heute: viewHeuteTab, ruhe: viewRuhe, hello: viewHN, schaetze: viewSchaetze, woche: viewWoche };
 // a tab opened without a chip (bottom bar, links) shows the chip it had last; Hello Nudel remembers across app starts
 export function tabChip() {
   if (ui.tab === 'relax') { ui.tab = 'ruhe'; ui.qtab = 'relax'; return; }
-  if (ui.tab === 'ruhe' || ui.tab === 'hello') ui.qtab = ui.lastQ[ui.tab] || (ui.tab === 'hello' ? hnLast() : 'haushalt');
+  if (ui.tab === 'ruhe' || ui.tab === 'hello') ui.qtab = hnFix(ui.lastQ[ui.tab]) || (ui.tab === 'hello' ? hnLast() : 'haushalt');
 }
 export function render() {
   const focused = document.activeElement && document.activeElement.closest('form[data-f]');
@@ -64,7 +62,8 @@ export function render() {
   if (ui.tab === 'termine') { ui.tab = 'ruhe'; ui.qtab = 'termine'; }   // Termine lives in Daheim since 2026-10-08
   if (ui.tab === 'relax') { ui.tab = 'ruhe'; ui.qtab = 'relax'; }   // Entspannen lives in Daheim since 2026-10-20
   if ((ui.tab === 'ruhe' || ui.tab === 'hello') && ui.sub !== 'hello') {
-    if (ui.tab === 'hello' && !HN_STOPS.includes(ui.qtab)) ui.qtab = ui.lastQ.hello || hnLast();
+    ui.qtab = hnFix(ui.qtab);   // 🧊 G54: an old link to the frozen Vorrat lands on "Eingekauft für"
+    if (ui.tab === 'hello' && !HN_STOPS.includes(ui.qtab)) ui.qtab = hnFix(ui.lastQ.hello) || hnLast();
     ui.tab = tabOfQ(ui.qtab); ui.lastQ[ui.tab] = ui.qtab;
     if (ui.tab === 'hello') try { localStorage.setItem('gn_hq', ui.qtab); } catch (e) {}
   }

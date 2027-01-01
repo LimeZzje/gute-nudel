@@ -41,7 +41,6 @@ export function viewPiles() {
     h += `<button class="pdoor ${open ? 'open' : ''}" data-a="pdoor" data-v="${k}">${k === 'monat' ? '📦' : '🌙'} ${PILES[k]}<span>${open ? '▾' : '›'}</span></button>`;
     if (open) h += `<div class="ppile">${list.map(i => row(i, false)).join('') || '<p class="muted">Leer.</p>'}</div>`;
   }
-  if (D.canPost() && S.items.length) h += bzOn() ? `<p style="text-align:center;margin:12px 0 0"><button class="sc-undo" data-a="delegate">🤝 An ${esc(pn())} abgeben</button></p>` : `<button class="btn soft wide" data-a="delegate" style="margin-top:12px">🤝 An ${esc(pn())} abgeben</button>`;
   h += `<p class="hint">Mit ☀ kommt eine Aufgabe auf die Seite von heute. Aufgabe antippen: 🙋 nur ich, ❗ wichtig, ⏰ dringend, 🥵 anstrengend, 💛 macht Freude.</p></section>`;
   return h;
 }
