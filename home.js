@@ -15,7 +15,7 @@ import { giftCards } from './heute.js';
 import { dayIndex } from './daheim.js';
 import { relaxHomeCard } from './relax.js';
 import { picNow, picWaitBtn } from './einkauf.js';
-import { fixRec, flavor, isBake, isCodex, isHerb, kidStars, loveTag, pregLater, recipeById, seasonTag, vorratRecipes, vrNew, vrSeenAdd } from './kochbuch.js';
+import { fixRec, flavor, isBake, isCodex, isHerb, kidStars, loveTag, pregLater, recipeById, seasonTag, shoppedDishes, vorratRecipes, vrNew, vrSeenAdd } from './kochbuch.js';
 import { carAll, carDay, carDayLabel, carTime, forMe, isCar, shared } from './termine.js';
 import { PLAN_N, planNow, viewPlan, viewSwipe } from './wochenplan.js';
 import { entBubble, entCard, viewEnt } from './entdecker.js';
@@ -281,8 +281,11 @@ function essenCard() {
   const when = pic && new Date(pic.start);
   const subs = `<button class="es-sub" data-a="go" data-tab="ruhe" data-q="einkauf">🛒 ${open ? open + ' auf der Liste' : 'Einkaufsliste'}</button>`
     + picWaitBtn('es-sub') + (when ? `<button class="es-sub" data-a="picdeliv">🚚 Picnic ${esc(when.toLocaleDateString('de-DE', { weekday: 'short' }))} ${when.getHours()} Uhr</button>` : '');
+  // 🛒 G56 (user 2027-01-01): the dishes of the last order, right on Home – one tap opens the recipe; a dish leaves once cooked
+  const wk = C.VFROZEN ? shoppedDishes().sent.filter(x => x.id !== rid) : [], short = t => String(t || '').split(/ (?:mit|für|aus|im|vom|ohne) |\s*\(/)[0];
+  const week = wk.length ? `<div class="es-wk"><span class="es-wk-k">🧺 Eingekauft für</span><div class="es-subs">${wk.map(x => `<button class="es-sub es-dish" data-a="recipe" data-id="${esc(x.id)}" data-go="1">${esc(x.icon || '🍽️')} ${esc(short(x.title))}</button>`).join('')}</div></div>` : '';
   const remind = (S.dishes || []).filter(x => recipeById(x.id)).length === 1 ? `<button class="es-sub es-remind" data-a="go" data-tab="ruhe" data-q="einkauf">🛒 Zeit für einen neuen Einkauf ›</button>` : '';
-  return `<div class="card essen"><div class="es-k">🍽️ Essen</div>${dish}<div class="es-subs">${subs}</div>${remind}</div>`;
+  return `<div class="card essen"><div class="es-k">🍽️ Essen</div>${dish}${week}<div class="es-subs">${subs}</div>${remind}</div>`;
 }
 // 📊 G40: what used to close Home (one sentence, the team total, the podium) now closes the Woche tab
 export function homeLookBack() {
