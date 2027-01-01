@@ -206,7 +206,10 @@ const stampRow = (r, html) => recipeRow({ ...r, badge: html });
 // the list AND sent off with Picnic (S.dishes[].sent, set when its items land in the Picnic cart). A dish leaves when it is
 // cooked, or when a newer Picnic order brings new dishes. Not yet sent = still "auf dem Wagen".
 export const shoppedDishes = () => { const rs = (S.dishes || []).map(x => ({ x, r: recipeById(x.id) })).filter(d => d.r);
-  const onL = t => (S.shop || []).some(y => !y.done && y.from === t);   // (old supermarket-era dishes with nothing left on the list don't show)
+  const onL = t => (S.shop || []).some(y => !y.done && y.from === t);
+  // 🛒 G56: dishes of the Wocheneinkauf planned in chat (post/claude.json dishes) count as sent, until cooked after the order
+  const cooked = (id, ts) => cookedLog().some(c => c.rid === id && (c.ts || 0) > ts), own = new Set(rs.map(d => d.x.id));
+  for (const c of S.claudeDishes || []) { const r = c && recipeById(c.id); if (r && !own.has(c.id) && !cooked(c.id, c.ts || 0)) rs.push({ x: { id: c.id, sent: c.ts || 1 }, r }); }   // (old supermarket-era dishes with nothing left on the list don't show)
   return { sent: rs.filter(d => d.x.sent).sort((a, b) => b.x.sent - a.x.sent).map(d => d.r), cart: rs.filter(d => !d.x.sent && onL(d.r.title)).map(d => d.r) }; };
 export function viewGekauft() {
   const { sent, cart } = shoppedDishes();

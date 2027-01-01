@@ -273,7 +273,8 @@ export async function syncPost() {
     if (p.vok && JSON.stringify(p.vok) !== JSON.stringify(S.partnerVOk || {})) { S.partnerVOk = p.vok; changed = true; }   // 🧐 G52
     if (p.vorrat && JSON.stringify(p.vorrat) !== JSON.stringify(S.partnerVorrat)) { S.partnerVorrat = p.vorrat; changed = true; if (picCheer()) changed = true; }
     if (shopMerge(p.shop)) changed = true;
-    try { const c = await D.readClaudePost(); if (c && c.vorrat && JSON.stringify(c.vorrat) !== JSON.stringify(S.claudeVorrat)) { S.claudeVorrat = c.vorrat; changed = true; } } catch (e) {}   // 🧾 G23
+    try { const c = await D.readClaudePost(); if (c && c.vorrat && JSON.stringify(c.vorrat) !== JSON.stringify(S.claudeVorrat)) { S.claudeVorrat = c.vorrat; changed = true; }
+      if (c && c.dishes && JSON.stringify(c.dishes) !== JSON.stringify(S.claudeDishes || [])) { S.claudeDishes = c.dishes; changed = true; } } catch (e) {}   // 🛒 G56: the week Claude ordered with him in chat   // 🧾 G23
     if (picRetry()) changed = true;   // 📦 Claude named the new products → the waiting delivery goes in now
     if (p.plan && (p.plan.u || 0) > ((S.plan || {}).u || 0)) { S.plan = p.plan; changed = true; }
     if (p.wb && (p.wb.u || 0) > ((S.wb || {}).u || 0)) { S.wb = p.wb; changed = true; }
