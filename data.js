@@ -67,7 +67,8 @@ export function freshState() {
     partnerEnt: {},        // the partner's (from their post); entNo = my "no" pile (never posted), entSeen = kitchens counted for stars
     entNo: {},
     dogWalks: [],          // 🐕 G29 Hundeschule (his devices only, never posted): {id, day, ts, l 1–5 leash, d drag bucket 0|2|4|8|12}
-    dogBath: { got: [], u: 0 },   // 🛁 bath supplies he already has (hund.js NEED_IDS; never posted, the last edit wins)
+    dogBath: { got: [], u: 0 },
+    dogIns: { u: 0 },     // 📄 dog liability insurance he typed in (hund.js INS_F; never posted, the last edit wins)   // 🛁 bath supplies he already has (hund.js NEED_IDS; never posted, the last edit wins)
     events: [],            // finished events with their fun statistics (Home → Vergangene Events)
     partnerName: '', postedName: null,
   };

@@ -257,6 +257,70 @@ export const BATH = {
     ['Die Gelegenheit nutzen.', 'Nass sieht man die Haut gut: nach Zecken, roten Stellen, Knubbeln und rissigen Ballen schauen.'],
   ],
 };
+// 🏞️ the fenced dog park (user 2027-01-02): a cheat sheet from our chat, reading only, nothing saved.
+export const PARK = {
+  short: [
+    ['🕘', 'Ruhige Zeiten', '2–3× pro Woche, 20–30 Minuten. Gehen, solange es noch schön ist.'],
+    ['⏸️', 'Alle 5–10 Minuten rufen', 'Leckerli am Rand, dann mit „Lauf, spielen!“ zurückschicken.'],
+    ['👀', 'Faires Spiel?', 'Rollen wechseln, kleine Pausen, beide kommen von selbst wieder.'],
+    ['🛡️', 'Früh eingreifen', 'Ob er gemobbt wird oder selbst zu wild ist: ruhig rausholen, Pause oder heim.'],
+    ['😌', 'Ruhig und ein bisschen langweilig', 'Auch holprige Besuche zählen.'],
+  ],
+  when: [
+    ['Am besten: Mo–Fr 9–11:30 Uhr.', 'Auch gut: Mo–Fr 13–15 Uhr. Im Winter ist überall weniger los.'],
+    ['Lieber nicht:', 'Mo–Fr 16:30–19 Uhr und am Wochenende 10–14 Uhr. Dann ist es voll.'],
+    ['Die ersten 2 Wochen 1–2×.', 'Als Test: Wie spielt er, wie aufgedreht ist er danach? Läuft es gut, dann 2–3× pro Woche.'],
+    ['Nicht jeden Tag.', 'Sonst lernt er: jeder Hund heißt Party. Dann zieht er beim Gassi noch mehr zu Hunden hin.'],
+    ['Vorher 5 Minuten von außen schauen.', 'Nicht rein bei einer wilden Gruppe, vielen unkastrierten Rüden oder mehr als etwa 6 Hunden.'],
+    ['Danach ruhig heim.', 'Langsame Schnüffelrunde, dann Pause. Ein müder, aufgedrehter Junghund streitet schneller.'],
+    ['Stammhunde finden.', '2–3 Hunde, mit denen er gut spielt, und mit den Besitzern eine Zeit ausmachen. Das ist mehr wert als jeden Tag neue Hunde.'],
+  ],
+  bring: [
+    ['Leine.', 'Am Tor an, drinnen gleich ab: An der Leine unter freien Hunden fühlt er sich eingeengt.'],
+    ['Kleine Leckerlis, versteckt.', 'Für die Rufpausen. Nicht mitten in der Gruppe, nicht mit der Tüte rascheln. Fremde Hunde nur mit Erlaubnis füttern.'],
+    ['Kein Spielzeug, wenn andere Hunde da sind.', 'Ein Ball im Rudel macht Wettrennen und Streit. Er soll mit Hunden spielen lernen, nicht mit dir.'],
+    ['Ausnahme:', 'Park leer, oder ein kleines Zerrspielzeug in der Jacke als geheime Belohnung fürs Kommen, 10 Sekunden zerren, wieder weg.'],
+    ['Kotbeutel, Wasser und Napf.', 'Der Napf im Park ist oft schmutzig.'],
+    ['Handy in die Tasche.', 'Die Augen gehören ihm.'],
+  ],
+  play: [
+    ['Faires Spiel:', 'Rollen wechseln (Jäger wird Gejagter, oben wird unten), Spielverbeugungen, kurze Pausen, lockere hüpfende Körper. Beide gehen von selbst wieder hin.'],
+    ['Mobbing:', 'Immer derselbe jagt, drückt runter oder reitet auf. Einer will weg, versteckt sich, Rute unten. Mehrere Hunde auf einem. „Stopp“-Zeichen werden ignoriert.'],
+    ['Der Test:', 'Einen Hund kurz festhalten. Kommt der andere sofort wieder, war es Spiel. Läuft er weg oder zu seinem Menschen, war es keins.'],
+    ['Warnzeichen:', 'Steifer Körper, groß machen, Fell im Nacken hoch, starrer Blick, Kopf oder Pfoten auf die Schulter des anderen. Jetzt rausholen, bevor es kracht.'],
+  ],
+  bullied: [
+    ['Fröhlich rufen.', 'Nicht panisch. Kommt er, belohnen.'],
+    ['Kommt er nicht weg: dazwischen stellen.', 'Zum anderen Hund drehen, groß machen, ruhig „Nein“ oder „Geh“. Die meisten Hunde weichen vor einem ruhigen Erwachsenen.'],
+    ['Anleinen, ein paar Meter weg.', 'Eine Minute Pause, ein Leckerli, wenn er es nimmt.'],
+    ['Kurz mit dem Besitzer reden.', '„Meiner ist gerade überfordert, kannst du deinen kurz rufen?“'],
+    ['Passiert es wieder: gehen.', 'Das ist kein Verlieren. Er lernt: Du holst ihn aus schlechten Situationen raus.'],
+    ['Trösten ist okay.', 'Das belohnt keine Angst, das ist ein Mythos. Nächstes Mal andere Uhrzeit.'],
+  ],
+  rough: [
+    ['Früh unterbrechen.', 'Wenn es noch Spaß ist, aber schneller und lauter wird. Aufgedreht ist es viel schwerer.'],
+    ['Rausrufen oder ruhig hingehen.', 'Halsband nehmen oder anleinen. Nicht hinterherrennen, das wird ein Spiel.'],
+    ['30–60 Sekunden Auszeit am Rand.', 'Ruhig und langweilig, bis sein Körper weich wird und er ruhiger atmet. Dann mit „Lauf, spielen!“ zurück.'],
+    ['Das 2.–3. Mal: heim.', 'Ohne Schimpfen. Er lernt „zu wild = Spaß vorbei“, nicht „mein Mensch ist sauer“.'],
+    ['Nicht schreien, nicht an der Leine reißen.', 'Das macht mehr Spannung. Und nicht warten, bis der andere Hund es ihm „beibringt“.'],
+    ['Ein Satz genügt:', '„Sorry, er wird zu viel, ich nehm ihn kurz raus.“ Die anderen sind meist dankbar.'],
+    ['Passende Spielpartner.', 'Robuste, ähnlich große Hunde, die gern raufen. Nicht kleine, ängstliche oder alte Hunde.'],
+  ],
+  ask: [
+    ['„Rüde? Kastriert?“ ist keine Kritik.', 'Unkastrierte Rüden riechen nach Testosteron. Andere Rüden, auch kastrierte, reagieren darauf manchmal mit Imponieren, Aufreiten oder Streit. Besitzer von Hündinnen wollen wissen, ob er ihr nachläuft.'],
+    ['Antwort:', '„Ja, unkastrierter Rüde, anderthalb. Freundlich, aber noch ein Teenager.“ Hält jemand dann Abstand: seine Entscheidung, nicht gegen dich.'],
+    ['Selbst fragen.', 'Ist der andere auch ein unkastrierter Rüde: die erste Minute genau hinschauen.'],
+    ['Läufige Hündinnen haben Hausverbot.', 'Das steht auf fast jedem Schild. War kürzlich eine da und er ist ganz fixiert: gehen.'],
+  ],
+  mind: [
+    ['Er ist nicht unerzogen, er ist anderthalb.', 'Viel Energie bei anderen Hunden ist in dem Alter normal. Fast jeder dort hatte mal einen Junghund.'],
+    ['Du bist sein Beschützer, nicht angeklagt.', 'Rausholen, Pause, neu probieren ist gute Führung, kein Versagen.'],
+    ['Ein kurzer Satz, dann handeln.', 'Das respektieren die anderen mehr als einen perfekten Hund.'],
+    ['Mit letztem Mal vergleichen.', 'Einmal öfter gekommen? Schneller runtergekommen? Das ist Fortschritt.'],
+    ['Scham macht dich angespannt.', 'Das spürt er und dreht mehr auf. Lieber ruhig: „Ja, er ist aufgeregt. Wir machen kurz Pause.“'],
+  ],
+};
+const INS_F = [['ins', 'Versicherung', 'z. B. Name der Gesellschaft'], ['nr', 'Vertragsnummer', 'steht auf dem Versicherungsschein'], ['tel', 'Telefon für Schäden', 'Schadenhotline'], ['note', 'Notiz', 'z. B. Selbstbeteiligung, wer zahlt']];
 export const RES = [[0, '😕', 'Noch nicht'], [1, '🙂', 'Klappt meist'], [2, '🤩', 'Sitzt']];
 // 🗺️ the places ladder; the 5th rung is the hike
 export const PLACES = [[1, '🏘️', 'Ruhige Straße'], [2, '🌳', 'Park'], [3, '🚶', 'Belebter Park oder Stadt'], [4, '🌲', 'Kurzer Naturweg (ca. 3 km)'], [5, '🥾', 'Kleine Wanderung (5–8 km mit Pause)']];
@@ -383,6 +447,40 @@ function bathCard() {
     <details class="dg-basics"><summary>⚠️ Darauf achten</summary>${bathList('ul', BATH.care)}</details>
   </div>`;
 }
+// 🏞️ dog-park cheat sheet: the short version open, everything else as fold-outs (like the bath card)
+function parkCard() {
+  const fold = (sum, rows, tag = 'ul') => `<details class="dg-basics"><summary>${sum}</summary>${bathList(tag, rows)}</details>`;
+  return `<div class="sec-title">🏞️ Hundepark <small class="muted">Spickzettel</small></div><div class="card dg-park">
+    <ul style="margin:0;padding:0;list-style:none;display:grid;gap:8px">${PARK.short.map(([ic, t, x]) => `<li style="display:flex;gap:10px"><span style="font-size:20px">${ic}</span><span><b>${esc(t)}</b><br><span class="muted">${esc(x)}</span></span></li>`).join('')}</ul>
+    ${fold('🕘 Wann und wie oft', PARK.when)}
+    ${fold('🎒 Mitnehmen (und Spielzeug?)', PARK.bring)}
+    ${fold('🤸 Spiel oder Mobbing?', PARK.play)}
+    ${fold('🛡️ Wenn er gemobbt wird', PARK.bullied, 'ol')}
+    ${fold('🐕 Wenn er zu wild ist', PARK.rough, 'ol')}
+    ${fold('❓ „Rüde? Kastriert?“', PARK.ask)}
+    ${fold('💛 Deine Haltung', PARK.mind)}
+  </div>`;
+}
+// 📄 dog liability insurance (user 2027-01-02): he types the details in himself. S.dogIns {ins, nr, tel, note, u},
+// his devices only (never posted, never in the public code), the last edit wins.
+const insGet = () => S.dogIns || {};
+function insCard() {
+  const v = insGet(), has = INS_F.some(([k]) => (v[k] || '').trim());
+  const tel = (v.tel || '').replace(/[^\d+]/g, '');
+  return `<div class="sec-title">📄 Hundehaftpflicht <small class="muted">falls mal was passiert</small></div><div class="card dg-ins">
+    ${has ? `<dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px">${INS_F.filter(([k]) => (v[k] || '').trim()).map(([k, t]) => `<dt class="muted">${esc(t)}</dt><dd style="margin:0"><b>${esc(v[k])}</b></dd>`).join('')}</dl>
+      ${tel ? `<a class="btn blue wide" href="tel:${esc(tel)}" style="margin-top:10px;text-decoration:none;text-align:center">📞 Schaden melden</a>` : ''}`
+      : `<p class="dg-why" style="margin-top:0"><b>Noch nicht eingetragen.</b> Schau im Ordner oder Online-Banking nach „Hundehaftpflicht“ oder „Tierhalterhaftpflicht“. Die normale Privathaftpflicht zahlt bei Hunden meist nicht.</p>`}
+    <button class="btn soft wide" data-a="hundins" style="margin-top:8px">✎ ${has ? 'Ändern' : 'Eintragen'}</button>
+    <p class="muted dg-n">Nach einem Vorfall: Namen, Telefon und Versicherung mit dem anderen Besitzer tauschen, Fotos machen.</p>
+  </div>`;
+}
+function insModal() {
+  const v = insGet();
+  modal(`<h2>📄 Hundehaftpflicht</h2><p class="muted">Bleibt nur auf deinen Geräten.</p>
+    ${INS_F.map(([k, t, ph]) => `<label style="display:block;margin:8px 0"><b>${esc(t)}</b><input id="dgi-${k}" type="${k === 'tel' ? 'tel' : 'text'}" value="${esc(v[k] || '')}" placeholder="${esc(ph)}" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:4px"></label>`).join('')}
+    <div class="row"><button class="btn soft" data-a="close">Abbrechen</button><button class="btn green" data-a="hundinssave">Speichern</button></div>`, '', true);
+}
 // tap a trick in the overview: the whole trick, all 4 steps with tips (to read ahead)
 function trickInfo(id) {
   const tr = trById(id), M = MORE[id]; if (!tr || !M) return;
@@ -436,6 +534,8 @@ export function viewHund() {
     ${TRICKS.filter(x => open || !x.fun).map(x => `<button class="dg-trow" data-a="hundtinfo" data-tr="${x.id}"><span>${x.ic} <b>${esc(x.t)}</b></span>${trickDone(st[x.id]) ? '<span class="dg-mast">✓ sitzt</span>' : stepDots(st[x.id].s)}</button>`).join('')}
     <p class="muted dg-n">Tippen = alles zum Trick, alle 4 Schritte.</p>
   </div>`;
+  h += parkCard();
+  h += insCard();
   h += bathCard();
   h += `<div class="sec-title">📜 Gassi-Regeln <small class="muted">sieht auch ${esc(pn())}</small></div><div class="card">${rulesHTML()}</div>`;
   return h;
@@ -533,5 +633,7 @@ Object.assign(A, {
   hundpack() { packModal(); },
   hundbath(el) { const id = el.dataset.v, g = bathGot(); S.dogBath = { got: g.includes(id) ? g.filter(x => x !== id) : g.concat(id), u: Date.now() }; commit(); },
   hundtinfo(el) { trickInfo(el.dataset.tr); },
+  hundins() { insModal(); },
+  hundinssave() { const v = { u: Date.now() }; for (const [k] of INS_F) { const e = document.getElementById('dgi-' + k); v[k] = e ? e.value.trim().slice(0, 120) : ''; } S.dogIns = v; closeModal(); commit(); },
   hundpk(el) { const i = +el.dataset.v, g = ui.dogPack || []; ui.dogPack = g.includes(i) ? g.filter(x => x !== i) : g.concat(i); packModal(); },
 });
